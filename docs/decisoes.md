@@ -93,3 +93,9 @@ Registro de decisões do projeto: data, decisão, motivo e seção do PRD afetad
   - prompts: traços de voz sobre o jeito de contar (não o assunto), resumos em primeira pessoa e com as palavras dela, e o redator recebe só os trechos literais (antes herdava "pois" dos resumos).
 - **Limites observados:** o Gemma 4 E2B ainda escreve traços em terceira pessoa ("A autora…") e às vezes um traço sobre o assunto; a autora recusa esses na tela. Os resumos das ideias às vezes acrescentam "pois".
 - **PRD afetado:** Qualidade e métricas, teste "Escrita" (primeira medição) e "Desempenho" (S24).
+
+## 2026-12-06: áudio real em testes locais
+
+- **Decisão:** a regra de usar só dados sintéticos vale para o que é commitado (fixtures, exemplos, demo). Testes locais e no aparelho podem usar áudio real, de autoras ou público com licença que permita o uso, guardado fora do repositório. A documentação registra só as medidas (erros, tempo, memória), nunca o conteúdo.
+- **Motivo:** a regra estrita era para a demo do desafio. O app é feito para pessoas reais, e avaliar a transcrição (por exemplo, Parakeet ou Whisper no lugar do Scribe) pede voz idosa real, que a voz sintética não representa.
+- **PRD afetado:** Contexto, "Regras do repositório público", item 3.

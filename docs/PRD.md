@@ -22,7 +22,7 @@ O app tem duas categorias de parceiros em vista: Melhor Uso do Gemma, se o model
 
 1. Nenhuma senha, chave ou token. A chave da ElevenLabs é digitada no app e guardada no aparelho. O repositório só tem um `.env.example` com os nomes das variáveis, sem valores.
 2. Nenhum arquivo pessoal. Áudios, transcrições, átomos, capítulos, guia de voz, decisões, bio e backups ficam só no aparelho e são bloqueados pelo `.gitignore`.
-3. Exemplos e testes usam dados sintéticos. Os áudios reais de teste não entram no repositório.
+3. Exemplos e testes commitados usam dados sintéticos. Áudios reais podem ser usados em testes locais e no aparelho, mas não entram no repositório, e a documentação registra só as medidas, nunca o conteúdo.
 4. Modelos (arquivos GGUF) e outros arquivos grandes não entram. O app os baixa no aparelho.
 5. Uma varredura de segredos roda antes de cada commit. O histórico do Git também conta: uma chave que já subiu precisa ser revogada, e apagá-la depois não basta.
 6. O repositório tem uma licença de código aberto, e as licenças dos modelos e das dependências são conferidas.

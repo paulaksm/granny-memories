@@ -14,7 +14,7 @@ Tudo o que for commitado é público e permanente (o histórico do Git guarda o 
 
 1. **Nenhuma senha, chave ou token** no código, nos testes, nos logs, nos prompts nem na documentação. A chave da ElevenLabs é digitada no app e guardada em armazenamento seguro do aparelho. Só `.env.example` entra, com nomes de variáveis e valores vazios.
 2. **Nenhum arquivo pessoal.** Áudios, transcrições, átomos, capítulos, guia de voz, decisões, bio da autora e backups do projeto ficam só no aparelho. Nunca os copie para o repositório, nem como exemplo.
-3. **Dados de exemplo e de teste são sintéticos.** Não use áudios nem textos reais de nenhuma pessoa, em nenhum fixture.
+3. **Fixtures commitados são sintéticos.** Testes e exemplos que entram no repositório usam só dados sintéticos. Áudios reais (de autoras ou públicos, com licença que permita o uso) podem ser usados em testes locais e no aparelho, guardados fora do repositório; na documentação entram só as medidas (erros, tempo, memória), nunca o conteúdo.
 4. **Modelos (`*.gguf`, `*.bin`, `*.onnx`) e arquivos grandes não entram.** O app os baixa no aparelho.
 5. Se algo sensível for commitado por engano, **avise imediatamente**: a chave precisa ser revogada, e apagar o arquivo depois não basta.
 6. Nunca desative a varredura de segredos nem edite o `.gitignore` para liberar um desses itens.
