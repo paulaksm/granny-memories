@@ -99,3 +99,12 @@ Registro de decisões do projeto: data, decisão, motivo e seção do PRD afetad
 - **Decisão:** a regra de usar só dados sintéticos vale para o que é commitado (fixtures, exemplos, demo). Testes locais e no aparelho podem usar áudio real, de autoras ou público com licença que permita o uso, guardado fora do repositório. A documentação registra só as medidas (erros, tempo, memória), nunca o conteúdo.
 - **Motivo:** a regra estrita era para a demo do desafio. O app é feito para pessoas reais, e avaliar a transcrição (por exemplo, Parakeet ou Whisper no lugar do Scribe) pede voz idosa real, que a voz sintética não representa.
 - **PRD afetado:** Contexto, "Regras do repositório público", item 3.
+
+## 2026-12-07: benchmark de transcrição, primeira rodada
+
+- **Resultado:** no CORAA-MuPe (900 trechos, 30 entrevistas; 14 pessoas com 60 anos ou mais), o Parakeet TDT 0.6B v3 teve WER de 21,3% no grupo 60+ (13,1% no controle), sem alucinações e com confiança útil para o `[?]` (AUROC 0,87). O Whisper small teve 62,1% e o large-v3-turbo, 77,4%. Quase todo o erro do Whisper vem de 13 a 15 trechos em que ele repete texto até o teto de 224 tokens. Sem esses trechos, o turbo fica em 22,0%, empatado com o Parakeet, e o small em 36,0%. Números completos em `docs/benchmark-transcricao-resultados.md`.
+- **Decisão:** o relatório mostra o WER completo como número principal e, ao lado, o WER sem os trechos alucinados. O Whisper não é dado como pior que o Parakeet até ser medido com o whisper.cpp, que detecta essas repetições e decodifica de novo, como o Whisper original.
+- **Motivo:** o sherpa-onnx decodifica o Whisper sem o fallback de temperatura. Parte da diferença vem do decodificador, não do modelo. Esconder as alucinações também seria injusto, porque elas são erros reais e graves num livro de memórias.
+- **Correção no script:** o BPE do Whisper pode partir um caractere acentuado entre dois tokens, e o sherpa-onnx falhava ao convertê-los. Esses trechos ficam sem a lista de tokens, que o Whisper não usa (ele não dá log-probs no sherpa-onnx). O texto não muda.
+- **Próximos passos:** medir o Whisper pelo whisper.cpp (precisa liberar o clone e a compilação) e o Scribe v2 com áudios autorizados. A troca do Scribe ainda não está decidida.
+- **PRD afetado:** nenhum por enquanto. Se a troca for aprovada: Arquitetura (tabela de tecnologias, "Transcrição"), RF2 e a questão em aberto sobre o `whisper.rn`.

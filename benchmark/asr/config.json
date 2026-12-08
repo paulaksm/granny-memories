@@ -1,0 +1,48 @@
+{
+  "versao": "1",
+  "dataset": {
+    "repo": "nilc-nlp/CORAA-MUPE-ASR",
+    "revisao": "d3d5f9c699bd619f9e1c45681cabf214d1b080e1",
+    "split": "test",
+    "arquivos": 8
+  },
+  "amostra": {
+    "semente": 20261206,
+    "segmentos_por_entrevista": 30,
+    "duracao_min_s": 1.0,
+    "duracao_max_s": 30.0,
+    "idade_alvo_min": 60,
+    "marcas_excluidas": ["()", "( )", "<", ">"]
+  },
+  "faixas_etarias": [[0, 59, "até 59 (controle)"], [60, 69, "60–69"], [70, 79, "70–79"], [80, 200, "80 ou mais"]],
+  "bootstrap": { "reamostras": 2000, "semente": 7 },
+  "limiar_duvida_app": -0.5,
+  "threads": 6,
+  "whisper_max_tokens": 224,
+  "modelos": {
+    "parakeet-v3": {
+      "nome": "NVIDIA Parakeet TDT 0.6B v3 (int8, sherpa-onnx)",
+      "repo": "csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8",
+      "revisao": "ed5d745623472f97cfc2e6c2916ee248798fc5a8",
+      "licenca": "CC-BY-4.0",
+      "tipo": "transducer",
+      "arquivos": { "encoder": "encoder.int8.onnx", "decoder": "decoder.int8.onnx", "joiner": "joiner.int8.onnx", "tokens": "tokens.txt" }
+    },
+    "whisper-turbo": {
+      "nome": "OpenAI Whisper large-v3-turbo (int8, sherpa-onnx)",
+      "repo": "csukuangfj/sherpa-onnx-whisper-turbo",
+      "revisao": "2ca6ff69fc878651b770880507669577ac41c2ff",
+      "licenca": "MIT",
+      "tipo": "whisper",
+      "arquivos": { "encoder": "turbo-encoder.int8.onnx", "decoder": "turbo-decoder.int8.onnx", "tokens": "turbo-tokens.txt" }
+    },
+    "whisper-small": {
+      "nome": "OpenAI Whisper small (int8, sherpa-onnx)",
+      "repo": "csukuangfj/sherpa-onnx-whisper-small",
+      "revisao": "8f3c18b358db4d1f2fc1eae49d75cd20989e4309",
+      "licenca": "MIT",
+      "tipo": "whisper",
+      "arquivos": { "encoder": "small-encoder.int8.onnx", "decoder": "small-decoder.int8.onnx", "tokens": "small-tokens.txt" }
+    }
+  }
+}

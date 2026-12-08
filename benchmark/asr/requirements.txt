@@ -1,0 +1,10 @@
+# Benchmark de transcrição (docs/benchmark-transcricao.md). Python 3.11 ou mais novo.
+huggingface_hub==2.6.0
+jiwer==4.0.0
+num2words==0.5.14
+numpy==2.4.6
+pandas==3.1.2
+pyarrow==26.0.1
+pytest==9.2.0
+sherpa_onnx==2.0.3
+soundfile==0.14.0
