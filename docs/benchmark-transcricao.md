@@ -39,7 +39,7 @@ Usamos o **CORAA-MuPe-ASR** (NILC/USP, COLING 2025): entrevistas de história de
 - **O mesmo número de trechos por pessoa** (30), sorteados com semente fixa, para que ninguém pese mais no resultado só por ter falado mais.
 - **Trechos fora da amostra:** os com menos de 1 s, e os com partes inaudíveis (`( )`) ou fala sobreposta (`< >`), porque neles a referência está incompleta e o erro seria do gabarito, não do modelo.
 
-O dataset não declara licença. Por isso o uso é só local: os áudios e as transcrições ficam fora do repositório (em `GM_BENCH_DIR`, padrão `~/granny-bench`), e o repositório guarda só o código e os números agregados. Nenhum trecho de texto da amostra entra nos resultados.
+O dataset não declara licença. Por isso os áudios e as transcrições ficam fora do repositório (em `GM_BENCH_DIR`, padrão `~/granny-bench`), e o repositório guarda só o código e os números agregados. Nenhum trecho de texto da amostra entra nos resultados. A única saída dos áudios da máquina é o envio ao Scribe v2, decidido pela autora em 2026-12-20 (`docs/decisoes.md`), com o uso dos dados para treino desligado na conta da ElevenLabs.
 
 ## Como medimos
 
@@ -53,18 +53,24 @@ A comparação segue as práticas atuais de avaliação de modelos de fala e de 
 6. **Análise por grupo**, como no artigo do próprio CORAA-MuPe e nos estudos de viés em reconhecimento de fala (Koenecke et al., 2020): faixa etária, gênero e qualidade do áudio.
 7. **Alucinações medidas à parte** (Koenecke et al., 2024, "Careless Whisper"). Contamos um trecho como alucinação quando a hipótese tem mais que o dobro das palavras da referência, com no mínimo 4 a mais. O relatório também mostra o **WER sem esses trechos**. Cada repetição que só para no teto de 224 tokens soma centenas de inserções e domina o WER do Whisper. O Whisper original e o whisper.cpp detectam essas repetições (pela taxa de compressão do texto) e decodificam de novo com outra temperatura. O decodificador guloso do sherpa-onnx não faz isso. A coluna separa esse efeito do decodificador da qualidade do modelo no resto da fala. O WER completo continua sendo o número principal, porque a alucinação é um erro real.
 8. **Calibração da confiança.** Juntamos os tokens em palavras e somamos os log-probs. Cada palavra da hipótese é alinhada à referência e marcada como certa ou errada. Medimos a AUROC (a confiança separa certas de erradas?) e, para vários limiares, incluindo o do app (−0,5), quantas palavras seriam marcadas com `[?]` (precisão e revocação).
-9. **As mesmas condições para todos:** um trecho por vez, como no app. O mesmo runtime (sherpa-onnx, que também roda no Android), modelos quantizados em int8, o mesmo número de threads e só CPU. O tempo conta só a decodificação, e a carga do modelo é registrada à parte.
-10. **Whisper sem corte artificial.** Por padrão, o sherpa-onnx para o Whisper em 6 tokens por segundo de áudio. Numa primeira rodada, isso cortou cerca de 7,5% dos trechos de fala rápida, e as frases cortadas viravam omissões. Usamos o teto da decodificação original do Whisper: 224 tokens por trecho (`whisper_max_tokens` em `config.json`). Assim o modelo não é cortado à toa, e as alucinações longas continuam aparecendo na medida.
+9. **As mesmas condições para todos:** um trecho por vez, como no app, com o mesmo número de threads e só CPU. Os modelos locais rodam em runtimes que também rodam no Android: o sherpa-onnx (int8) e o whisper.cpp (q8_0, o motor do `whisper.rn`). O tempo conta só a decodificação, e a carga do modelo é registrada à parte.
+10. **Whisper com e sem fallback.** O whisper.cpp roda com a decodificação do Whisper original: gulosa, com fallback de temperatura (passo de 0,2, até 5 candidatos) quando a entropia passa de 2,4 ou o log-prob médio fica abaixo de −1 (`whisper_cpp` em `config.json`). No sherpa-onnx, o Whisper roda sem esse fallback. Os dois aparecem no relatório, para separar o modelo do decodificador.
+11. **Whisper sem corte artificial no sherpa-onnx.** Por padrão, o sherpa-onnx para o Whisper em 6 tokens por segundo de áudio. Numa primeira rodada, isso cortou cerca de 7,5% dos trechos de fala rápida, e as frases cortadas viravam omissões. Usamos o teto da decodificação original do Whisper: 224 tokens por trecho (`whisper_max_tokens` em `config.json`). Assim o modelo não é cortado à toa, e as alucinações longas continuam aparecendo na medida.
+12. **Scribe como no app.** O Scribe v2 recebe os parâmetros de `src/servicos/scribe.ts`: tempo por palavra e sem marcação de eventos sonoros. Ele roda em duas configurações: com o idioma detectado automaticamente (o app até 2026-12-20) e com o idioma fixo em português (a decisão de 2026-12-20, RF2). A confiança vem do log-prob de cada palavra que a API devolve.
 
-## Modelos comparados (primeira rodada)
+## Modelos comparados
 
 | Modelo | Por que está aqui |
 |---|---|
 | NVIDIA Parakeet TDT 0.6B v3 | O modelo usado pelo FluidVoice. É aberto (CC-BY-4.0), multilíngue, rápido e dá confiança e tempo por palavra. |
 | OpenAI Whisper large-v3-turbo | A referência aberta mais usada em transcrição multilíngue. É a mesma família do `whisper.rn`, já listado no PRD como alternativa. |
 | OpenAI Whisper small | Uma opção pequena, que cabe com folga no celular. Mostra quanto se perde ao reduzir o modelo. |
+| Whisper small e large-v3-turbo no whisper.cpp | Os mesmos modelos com o fallback do Whisper original e com confiança por token. É o que o `whisper.rn` rodaria no aparelho. |
+| ElevenLabs Scribe v2, idioma automático e idioma fixo em português | A linha de base: o serviço que o app usa hoje. |
 
-**Próximos candidatos:** o `nilc-nlp/distil-whisper-coraa-mupe-asr`, treinado com o split de treino do mesmo dataset, e o **Scribe v2** como linha de base do app atual. O Scribe só entra quando a licença do dataset permitir enviar os áudios a um serviço externo. Até lá, ele pode ser medido com áudios próprios e autorizados.
+**Escopo:** só entram modelos que rodam no celular, em runtimes usados no Android, e o serviço que o app já usa. O Canary 1B v2 (NVIDIA) aceita idioma fixo, mas ficou fora: não há versão dele para o sherpa-onnx, e a única conversão ONNX de terceiros gerou saídas vazias ou repetidas.
+
+**Próximo candidato:** o `nilc-nlp/distil-whisper-coraa-mupe-asr`, treinado com o split de treino do mesmo dataset.
 
 ## Limitações
 
@@ -72,8 +78,10 @@ A comparação segue as práticas atuais de avaliação de modelos de fala e de 
 - **Entrevista não é áudio de WhatsApp.** O microfone, a distância e o ruído são diferentes dos áudios que a autora grava no celular. Um teste com áudios reais das autoras, no aparelho, continua necessário.
 - **Poucas pessoas.** São 14 entrevistados com 60 anos ou mais. Os intervalos de confiança mostram essa incerteza. Diferenças pequenas não devem ser lidas como definitivas.
 - **A idade vem do dataset** (ano da gravação menos o ano de nascimento). Uma entrevista aparece com 110 anos, provavelmente um erro de anotação. Ela fica na faixa "80 ou mais".
-- **O Whisper roda sem o fallback de temperatura.** No sherpa-onnx, uma repetição sem fim não é detectada nem refeita, como no Whisper original. Por isso, o WER completo do Whisper reflete também o decodificador, não só o modelo. A comparação justa com o Whisper pede o whisper.cpp.
-- **A confiança do Whisper não foi medida.** O sherpa-onnx não devolve a confiança por token desses modelos. O `whisper.cpp` (o motor do `whisper.rn`) devolve, e a medida fica para quando ele for compilado nesta máquina.
+- **O Whisper turbo no whisper.cpp ficou pendente.** Nesta máquina, sem BLAS, cada trecho levou cerca de 50 s, porque o codificador processa sempre uma janela de 30 s. A rodada parou em 73 de 900 trechos e pode ser retomada. No small, o resultado do whisper.cpp ficou perto do WER sem alucinações do sherpa-onnx. Por isso, o 22,0% sem alucinações do turbo no sherpa-onnx é a melhor estimativa disponível, sem a confiança por token.
+- **No sherpa-onnx, o Whisper roda sem o fallback de temperatura e sem confiança por token.** Uma repetição sem fim não é detectada nem refeita. Por isso, as linhas do whisper.cpp são as que valem para julgar o Whisper.
+- **A detecção de idioma do Scribe foi medida em trechos curtos.** Com o idioma automático, o Scribe tomou por outro idioma 17% dos trechos de pessoas com 60 anos ou mais, quase todos com cerca de 2 s. Os áudios das autoras são mais longos, e neles a detecção deve errar menos.
+- **Estrangeirismos não foram medidos.** O CORAA-MuPe não marca palavras de outros idiomas. O efeito do idioma fixo sobre elas pede áudios próprios, com estrangeirismos conhecidos.
 - **A velocidade foi medida no computador.** Serve para comparar os modelos entre si. O tempo e a memória que valem para a decisão são medidos no Galaxy S24.
 - **A normalização é uma escolha.** Ela pode favorecer ou prejudicar um modelo em casos de fronteira. Por isso é pública, testada e igual para todos.
 
@@ -90,8 +98,24 @@ cd benchmark/asr
 ~/granny-bench/.venv/bin/python transcrever.py parakeet-v3
 ~/granny-bench/.venv/bin/python transcrever.py whisper-turbo
 ~/granny-bench/.venv/bin/python transcrever.py whisper-small
+~/granny-bench/.venv/bin/python transcrever.py whisper-small-cpp   # pede o whisper.cpp compilado (abaixo)
+~/granny-bench/.venv/bin/python transcrever.py whisper-turbo-cpp
+~/granny-bench/.venv/bin/python transcrever.py scribe-v2           # pede ELEVENLABS_API_KEY ou o .env da raiz
+~/granny-bench/.venv/bin/python transcrever.py scribe-v2-pt
 ~/granny-bench/.venv/bin/python pontuar.py            # escreve os resultados
 ```
+
+O whisper.cpp é compilado em `GM_BENCH_DIR/whisper.cpp`, no commit de `config.json` (`whisper_cpp.commit`):
+
+```bash
+git clone https://github.com/ggml-org/whisper.cpp ~/granny-bench/whisper.cpp
+git -C ~/granny-bench/whisper.cpp checkout <commit de config.json>
+cd ~/granny-bench/whisper.cpp
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF   # com GCC 8: -DCMAKE_CXX_STANDARD_LIBRARIES=-lstdc++fs
+cmake --build build -j 4 --target whisper-server
+```
+
+O Scribe manda os áudios da amostra para a ElevenLabs e gasta créditos da conta (cerca de 9 créditos por minuto de áudio em 2026-12-20).
 
 `preparar.py` grava o hash do manifesto em `amostra/resumo.json`. Se ele bater com o do relatório, a amostra é a mesma. `transcrever.py` pode ser interrompido e retomado. Para incluir um modelo novo, acrescente-o em `config.json`, com a revisão exata, e rode as duas últimas etapas.
 

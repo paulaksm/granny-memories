@@ -108,3 +108,19 @@ Registro de decisões do projeto: data, decisão, motivo e seção do PRD afetad
 - **Correção no script:** o BPE do Whisper pode partir um caractere acentuado entre dois tokens, e o sherpa-onnx falhava ao convertê-los. Esses trechos ficam sem a lista de tokens, que o Whisper não usa (ele não dá log-probs no sherpa-onnx). O texto não muda.
 - **Próximos passos:** medir o Whisper pelo whisper.cpp (precisa liberar o clone e a compilação) e o Scribe v2 com áudios autorizados. A troca do Scribe ainda não está decidida.
 - **PRD afetado:** nenhum por enquanto. Se a troca for aprovada: Arquitetura (tabela de tecnologias, "Transcrição"), RF2 e a questão em aberto sobre o `whisper.rn`.
+
+## 2026-12-20: Scribe v2 e whisper.cpp no benchmark de transcrição
+
+- **Decisão:** os 900 trechos do CORAA-MuPe são enviados ao Scribe v2 (API da ElevenLabs), com os mesmos parâmetros do app. Isso revê a decisão de 2026-12-07 de não mandar esses áudios ao Scribe. O Whisper também é medido pelo whisper.cpp (q8_0, com fallback de temperatura), ao lado da rodada no sherpa-onnx.
+- **Motivo:** o Scribe é a linha de base do app, e só nos mesmos trechos a comparação tem intervalo de confiança. Antes do envio, a autora desligou na conta da ElevenLabs a opção de usar os dados do workspace para treinar modelos. A licença do dataset continua sem declaração; o repositório segue publicando só números.
+- **Resultado (pessoas com 60 anos ou mais):** Scribe v2 com idioma fixo 19,1%, Parakeet 21,3%, Scribe com idioma automático 21,5%, Whisper small no whisper.cpp 34,3% (62,1% no sherpa-onnx). Com o fallback do whisper.cpp, o Whisper small não alucinou nenhuma vez. O Scribe com idioma fixo erra menos que o Parakeet por 2,2 p.p. (IC de 0,0 a 4,4), no limite do acaso. O turbo no whisper.cpp ficou pendente (73 de 900 trechos): cerca de 50 s por trecho nesta máquina, e o resultado do small indica que ele ficaria perto dos 22,0% sem alucinações do sherpa-onnx. A troca do Scribe continua sem decisão.
+- **Canary 1B v2 (NVIDIA), fora:** aceita idioma fixo, mas não há versão para o sherpa-onnx (o runtime do app), e a única conversão ONNX de terceiros gerou saídas vazias ou repetidas. Com 1 bilhão de parâmetros, também pesaria mais no aparelho que o Parakeet. O benchmark fica com o que pode rodar no celular ou com o que o app já usa.
+- **Custo:** no teste com 59 s de áudio sintético, cerca de 9 créditos. A conta está em "Pay as you go", sem forma de pagamento: os 1,03 h da amostra cabem nos créditos.
+- **PRD afetado:** nenhum. Se a troca do Scribe for aprovada: Arquitetura (tabela de tecnologias, "Transcrição"), RF2 e a questão em aberto sobre o `whisper.rn`.
+
+## 2026-12-20: idioma principal fixo na transcrição
+
+- **Decisão:** cada livro tem um idioma principal (padrão: português), que o app passa ao provedor de transcrição. O Scribe deixa de detectar o idioma sozinho. Estrangeirismos soltos continuam aceitos.
+- **Motivo:** no benchmark, com detecção automática (a configuração atual do app), o Scribe v2 tomou por outro idioma 17% dos trechos de pessoas com 60 anos ou mais (6% no controle), quase todos curtos, e errou 92% das palavras neles. Nos trechos em que acertou o idioma, errou menos que o Parakeet (15,4% contra 19,2%). O idioma da autora já é conhecido no início, então não precisa ser adivinhado. O efeito do idioma fixo está sendo medido (`scribe-v2-pt`).
+- **Fora desta decisão:** a mudança no código do app (`src/servicos/scribe.ts` e a configuração do livro).
+- **PRD afetado:** RF2, Arquitetura ("Transcrição"), Riscos ("Transcrição fraca com mistura de idiomas ou ruído") e a questão em aberto sobre trechos em outros idiomas. Já atualizados.

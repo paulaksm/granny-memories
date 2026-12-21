@@ -214,7 +214,7 @@
       "carga_s": 3.39,
       "cpu": "Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz",
       "threads": 6,
-      "sherpa_onnx": "2.0.3",
+      "runtime": "sherpa-onnx 2.0.3",
       "sha256_arquivos": [
         {
           "arquivo": "encoder",
@@ -480,7 +480,7 @@
       "carga_s": 2.18,
       "cpu": "Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz",
       "threads": 6,
-      "sherpa_onnx": "2.0.3",
+      "runtime": "sherpa-onnx 2.0.3",
       "sha256_arquivos": [
         {
           "arquivo": "encoder",
@@ -710,7 +710,7 @@
       "carga_s": 2.03,
       "cpu": "Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz",
       "threads": 6,
-      "sherpa_onnx": "2.0.3",
+      "runtime": "sherpa-onnx 2.0.3",
       "sha256_arquivos": [
         {
           "arquivo": "encoder",
@@ -725,7 +725,762 @@
           "sha256": "b34b360dbb493e781e479794586d661700670d65564001f23024971d1f2fa126"
         }
       ]
+    },
+    "whisper-small-cpp": {
+      "nome": "OpenAI Whisper small (q8_0, whisper.cpp)",
+      "licenca": "MIT",
+      "grupos": {
+        "alvo": {
+          "entrevistas": 14,
+          "segmentos": 420,
+          "palavras": 4463,
+          "wer": 0.3428187317947569,
+          "wer_ic95": [
+            0.2898120710921314,
+            0.40717121731206235
+          ],
+          "cer": 0.1921308815575987,
+          "substituicoes": 0.18843827022182388,
+          "delecoes": 0.10755097468070804,
+          "insercoes": 0.046829486892224964,
+          "alucinacoes": 0.0,
+          "vazias": 0.014285714285714285,
+          "wer_sem_alucinacoes": 0.3428187317947569,
+          "wer_sem_alucinacoes_ic95": [
+            0.2913233120491483,
+            0.41028796182953114
+          ]
+        },
+        "controle": {
+          "entrevistas": 16,
+          "segmentos": 480,
+          "palavras": 6164,
+          "wer": 0.22566515249837768,
+          "wer_ic95": [
+            0.19058514925001566,
+            0.2664282133419117
+          ],
+          "cer": 0.12275650254343028,
+          "substituicoes": 0.10772225827384815,
+          "delecoes": 0.08744321868916288,
+          "insercoes": 0.030499675535366644,
+          "alucinacoes": 0.0,
+          "vazias": 0.0020833333333333333,
+          "wer_sem_alucinacoes": 0.22566515249837768,
+          "wer_sem_alucinacoes_ic95": [
+            0.1879274266838319,
+            0.2644985764366778
+          ]
+        },
+        "faixa:60–69": {
+          "entrevistas": 6,
+          "segmentos": 180,
+          "palavras": 2169,
+          "wer": 0.30567081604426005,
+          "wer_ic95": [
+            0.2504520795660036,
+            0.3690738703679719
+          ],
+          "cer": 0.1687833609423891,
+          "substituicoes": 0.1682803135085293,
+          "delecoes": 0.10189027201475334,
+          "insercoes": 0.03550023052097741,
+          "alucinacoes": 0.0,
+          "vazias": 0.0,
+          "wer_sem_alucinacoes": 0.30567081604426005,
+          "wer_sem_alucinacoes_ic95": [
+            0.2522310944105214,
+            0.3658820803241687
+          ]
+        },
+        "faixa:70–79": {
+          "entrevistas": 2,
+          "segmentos": 60,
+          "palavras": 653,
+          "wer": 0.37366003062787134,
+          "wer_ic95": null,
+          "cer": 0.22136916186820219,
+          "substituicoes": 0.20980091883614088,
+          "delecoes": 0.11179173047473201,
+          "insercoes": 0.05206738131699847,
+          "alucinacoes": 0.0,
+          "vazias": 0.0,
+          "wer_sem_alucinacoes": 0.37366003062787134,
+          "wer_sem_alucinacoes_ic95": null
+        },
+        "faixa:80 ou mais": {
+          "entrevistas": 6,
+          "segmentos": 180,
+          "palavras": 1641,
+          "wer": 0.37964655697745275,
+          "wer_ic95": [
+            0.28194581396440815,
+            0.5203947368421052
+          ],
+          "cer": 0.21193265007320644,
+          "substituicoes": 0.20658135283363802,
+          "delecoes": 0.113345521023766,
+          "insercoes": 0.05971968312004875,
+          "alucinacoes": 0.0,
+          "vazias": 0.03333333333333333,
+          "wer_sem_alucinacoes": 0.37964655697745275,
+          "wer_sem_alucinacoes_ic95": [
+            0.2796822900905844,
+            0.5287846481876333
+          ]
+        },
+        "faixa:até 59 (controle)": {
+          "entrevistas": 16,
+          "segmentos": 480,
+          "palavras": 6164,
+          "wer": 0.22566515249837768,
+          "wer_ic95": [
+            0.18960171186113464,
+            0.26506850619591227
+          ],
+          "cer": 0.12275650254343028,
+          "substituicoes": 0.10772225827384815,
+          "delecoes": 0.08744321868916288,
+          "insercoes": 0.030499675535366644,
+          "alucinacoes": 0.0,
+          "vazias": 0.0020833333333333333,
+          "wer_sem_alucinacoes": 0.22566515249837768,
+          "wer_sem_alucinacoes_ic95": [
+            0.1913249352193702,
+            0.26664242256334797
+          ]
+        },
+        "genero:F": {
+          "entrevistas": 7,
+          "segmentos": 210,
+          "palavras": 2082,
+          "wer": 0.3256484149855908,
+          "wer_ic95": [
+            0.2545811566677677,
+            0.44679286730816925
+          ],
+          "cer": 0.18490270851667157,
+          "substituicoes": 0.17627281460134486,
+          "delecoes": 0.10326609029779059,
+          "insercoes": 0.04610951008645533,
+          "alucinacoes": 0.0,
+          "vazias": 0.01904761904761905,
+          "wer_sem_alucinacoes": 0.3256484149855908,
+          "wer_sem_alucinacoes_ic95": [
+            0.2511102139685103,
+            0.4516003215180754
+          ]
+        },
+        "genero:M": {
+          "entrevistas": 7,
+          "segmentos": 210,
+          "palavras": 2381,
+          "wer": 0.35783284334313314,
+          "wer_ic95": [
+            0.29452332657200814,
+            0.42499619344751605
+          ],
+          "cer": 0.1983111779951509,
+          "substituicoes": 0.1990760184796304,
+          "delecoes": 0.11129777404451911,
+          "insercoes": 0.04745905081898362,
+          "alucinacoes": 0.0,
+          "vazias": 0.009523809523809525,
+          "wer_sem_alucinacoes": 0.35783284334313314,
+          "wer_sem_alucinacoes_ic95": [
+            0.2873645191790847,
+            0.4234459741343346
+          ]
+        },
+        "qualidade:high": {
+          "entrevistas": 14,
+          "segmentos": 409,
+          "palavras": 4359,
+          "wer": 0.34136269786648316,
+          "wer_ic95": [
+            0.2926096386169213,
+            0.406452562428475
+          ],
+          "cer": 0.19071118900470435,
+          "substituicoes": 0.1876577196604726,
+          "delecoes": 0.1075934847442074,
+          "insercoes": 0.04611149346180317,
+          "alucinacoes": 0.0,
+          "vazias": 0.012224938875305624,
+          "wer_sem_alucinacoes": 0.34136269786648316,
+          "wer_sem_alucinacoes_ic95": [
+            0.29107822490445845,
+            0.402376702089485
+          ]
+        },
+        "qualidade:low": {
+          "entrevistas": 6,
+          "segmentos": 11,
+          "palavras": 104,
+          "wer": 0.40384615384615385,
+          "wer_ic95": [
+            0.07462686567164178,
+            0.6712702366127021
+          ],
+          "cer": 0.25296442687747034,
+          "substituicoes": 0.22115384615384615,
+          "delecoes": 0.10576923076923077,
+          "insercoes": 0.07692307692307693,
+          "alucinacoes": 0.0,
+          "vazias": 0.09090909090909091,
+          "wer_sem_alucinacoes": 0.40384615384615385,
+          "wer_sem_alucinacoes_ic95": [
+            0.07462686567164178,
+            0.6811594202898551
+          ]
+        }
+      },
+      "rtfx": 0.39962175347424955,
+      "memoria_pico_mb": 585,
+      "carga_s": 0.51,
+      "cpu": "Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz",
+      "threads": 6,
+      "runtime": "whisper.cpp c331e9ca30b5",
+      "sha256_arquivos": [
+        {
+          "arquivo": "modelo",
+          "sha256": "49c8fb02b65e6049d5fa6c04f81f53b867b5ec9540406812c643f177317f779f"
+        }
+      ],
+      "confianca": {
+        "palavras": 4160,
+        "taxa_erradas": 0.24326923076923077,
+        "auroc": 0.6952692216904139,
+        "limiares": {
+          "-0.1": {
+            "marcadas": 0.5862980769230769,
+            "precisao": 0.3157031570315703,
+            "revocacao": 0.7608695652173914
+          },
+          "-0.25": {
+            "marcadas": 0.43822115384615384,
+            "precisao": 0.3702687877125617,
+            "revocacao": 0.6669960474308301
+          },
+          "-0.5": {
+            "marcadas": 0.30480769230769234,
+            "precisao": 0.43690851735015773,
+            "revocacao": 0.5474308300395256
+          },
+          "-1.0": {
+            "marcadas": 0.1389423076923077,
+            "precisao": 0.5934256055363322,
+            "revocacao": 0.33893280632411066
+          },
+          "-2.0": {
+            "marcadas": 0.03076923076923077,
+            "precisao": 0.828125,
+            "revocacao": 0.10474308300395258
+          }
+        }
+      }
+    },
+    "scribe-v2": {
+      "nome": "ElevenLabs Scribe v2 (API, o do app)",
+      "licenca": "proprietário",
+      "grupos": {
+        "alvo": {
+          "entrevistas": 14,
+          "segmentos": 420,
+          "palavras": 4463,
+          "wer": 0.21510194936141608,
+          "wer_ic95": [
+            0.17616961705880146,
+            0.26619917611031807
+          ],
+          "cer": 0.11817198485667929,
+          "substituicoes": 0.12861304055568004,
+          "delecoes": 0.03629845395473896,
+          "insercoes": 0.05019045485099709,
+          "alucinacoes": 0.0,
+          "vazias": 0.002380952380952381,
+          "wer_sem_alucinacoes": 0.21510194936141608,
+          "wer_sem_alucinacoes_ic95": [
+            0.17700217818635167,
+            0.2644772917689078
+          ]
+        },
+        "controle": {
+          "entrevistas": 16,
+          "segmentos": 480,
+          "palavras": 6164,
+          "wer": 0.10009733939000649,
+          "wer_ic95": [
+            0.08061608668209148,
+            0.12479326076009137
+          ],
+          "cer": 0.05243625427904149,
+          "substituicoes": 0.04656067488643738,
+          "delecoes": 0.02190136275146009,
+          "insercoes": 0.03163530175210902,
+          "alucinacoes": 0.0,
+          "vazias": 0.0020833333333333333,
+          "wer_sem_alucinacoes": 0.10009733939000649,
+          "wer_sem_alucinacoes_ic95": [
+            0.08033794949401991,
+            0.1243497537749839
+          ]
+        },
+        "faixa:60–69": {
+          "entrevistas": 6,
+          "segmentos": 180,
+          "palavras": 2169,
+          "wer": 0.18165053019824803,
+          "wer_ic95": [
+            0.1496631376323388,
+            0.20929617444992224
+          ],
+          "cer": 0.09635560463832137,
+          "substituicoes": 0.111572153065929,
+          "delecoes": 0.03503918856615952,
+          "insercoes": 0.03503918856615952,
+          "alucinacoes": 0.0,
+          "vazias": 0.0,
+          "wer_sem_alucinacoes": 0.18165053019824803,
+          "wer_sem_alucinacoes_ic95": [
+            0.1525585844093735,
+            0.20922165759748174
+          ]
+        },
+        "faixa:70–79": {
+          "entrevistas": 2,
+          "segmentos": 60,
+          "palavras": 653,
+          "wer": 0.21745788667687596,
+          "wer_ic95": null,
+          "cer": 0.1381957773512476,
+          "substituicoes": 0.12710566615620214,
+          "delecoes": 0.042879019908116385,
+          "insercoes": 0.04747320061255743,
+          "alucinacoes": 0.0,
+          "vazias": 0.0,
+          "wer_sem_alucinacoes": 0.21745788667687596,
+          "wer_sem_alucinacoes_ic95": null
+        },
+        "faixa:80 ou mais": {
+          "entrevistas": 6,
+          "segmentos": 180,
+          "palavras": 1641,
+          "wer": 0.2583790371724558,
+          "wer_ic95": [
+            0.17293233082706766,
+            0.3932038834951456
+          ],
+          "cer": 0.13945827232796487,
+          "substituicoes": 0.15173674588665448,
+          "delecoes": 0.03534430225472273,
+          "insercoes": 0.0712979890310786,
+          "alucinacoes": 0.0,
+          "vazias": 0.005555555555555556,
+          "wer_sem_alucinacoes": 0.2583790371724558,
+          "wer_sem_alucinacoes_ic95": [
+            0.16918636815819393,
+            0.37788385043754974
+          ]
+        },
+        "faixa:até 59 (controle)": {
+          "entrevistas": 16,
+          "segmentos": 480,
+          "palavras": 6164,
+          "wer": 0.10009733939000649,
+          "wer_ic95": [
+            0.08002471726537226,
+            0.12468490964051149
+          ],
+          "cer": 0.05243625427904149,
+          "substituicoes": 0.04656067488643738,
+          "delecoes": 0.02190136275146009,
+          "insercoes": 0.03163530175210902,
+          "alucinacoes": 0.0,
+          "vazias": 0.0020833333333333333,
+          "wer_sem_alucinacoes": 0.10009733939000649,
+          "wer_sem_alucinacoes_ic95": [
+            0.07963277630812564,
+            0.12636824810153482
+          ]
+        },
+        "genero:F": {
+          "entrevistas": 7,
+          "segmentos": 210,
+          "palavras": 2082,
+          "wer": 0.20317002881844382,
+          "wer_ic95": [
+            0.1454849498327759,
+            0.306327616794796
+          ],
+          "cer": 0.11538085460056713,
+          "substituicoes": 0.11815561959654179,
+          "delecoes": 0.03506243996157541,
+          "insercoes": 0.049951969260326606,
+          "alucinacoes": 0.0,
+          "vazias": 0.004761904761904762,
+          "wer_sem_alucinacoes": 0.20317002881844382,
+          "wer_sem_alucinacoes_ic95": [
+            0.14548641542506574,
+            0.3020771513353116
+          ]
+        },
+        "genero:M": {
+          "entrevistas": 7,
+          "segmentos": 210,
+          "palavras": 2381,
+          "wer": 0.2255354892902142,
+          "wer_ic95": [
+            0.1854093567251462,
+            0.27958015267175573
+          ],
+          "cer": 0.12055848173229664,
+          "substituicoes": 0.1377572448551029,
+          "delecoes": 0.0373792524149517,
+          "insercoes": 0.0503989920201596,
+          "alucinacoes": 0.0,
+          "vazias": 0.0,
+          "wer_sem_alucinacoes": 0.2255354892902142,
+          "wer_sem_alucinacoes_ic95": [
+            0.1871345029239766,
+            0.27958015267175573
+          ]
+        },
+        "qualidade:high": {
+          "entrevistas": 14,
+          "segmentos": 409,
+          "palavras": 4359,
+          "wer": 0.2140399174122505,
+          "wer_ic95": [
+            0.1785772872896493,
+            0.26019639498382374
+          ],
+          "cer": 0.11640992528364542,
+          "substituicoes": 0.12801101169993118,
+          "delecoes": 0.03555861436109199,
+          "insercoes": 0.050470291351227346,
+          "alucinacoes": 0.0,
+          "vazias": 0.0,
+          "wer_sem_alucinacoes": 0.2140399174122505,
+          "wer_sem_alucinacoes_ic95": [
+            0.17825208808161147,
+            0.26021834632315793
+          ]
+        },
+        "qualidade:low": {
+          "entrevistas": 6,
+          "segmentos": 11,
+          "palavras": 104,
+          "wer": 0.25961538461538464,
+          "wer_ic95": [
+            0.028159233176838813,
+            0.43373493975903615
+          ],
+          "cer": 0.19367588932806323,
+          "substituicoes": 0.15384615384615385,
+          "delecoes": 0.0673076923076923,
+          "insercoes": 0.038461538461538464,
+          "alucinacoes": 0.0,
+          "vazias": 0.09090909090909091,
+          "wer_sem_alucinacoes": 0.25961538461538464,
+          "wer_sem_alucinacoes_ic95": [
+            0.028975155279503107,
+            0.4375
+          ]
+        }
+      },
+      "rtfx": 5.846803083675379,
+      "memoria_pico_mb": -1,
+      "carga_s": 0.0,
+      "cpu": "Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz",
+      "threads": 6,
+      "runtime": "API ElevenLabs",
+      "sha256_arquivos": [],
+      "confianca": {
+        "palavras": 4563,
+        "taxa_erradas": 0.183212798597414,
+        "auroc": 0.8428675140543018,
+        "limiares": {
+          "-0.1": {
+            "marcadas": 0.16896778435239973,
+            "precisao": 0.6498054474708171,
+            "revocacao": 0.5992822966507177
+          },
+          "-0.25": {
+            "marcadas": 0.10935787858864782,
+            "precisao": 0.7334669338677354,
+            "revocacao": 0.43779904306220097
+          },
+          "-0.5": {
+            "marcadas": 0.06004821389436774,
+            "precisao": 0.8467153284671532,
+            "revocacao": 0.27751196172248804
+          },
+          "-1.0": {
+            "marcadas": 0.021696252465483234,
+            "precisao": 0.9595959595959596,
+            "revocacao": 0.11363636363636363
+          },
+          "-2.0": {
+            "marcadas": 0.003725619110234495,
+            "precisao": 0.9411764705882353,
+            "revocacao": 0.019138755980861243
+          }
+        }
+      }
+    },
+    "scribe-v2-pt": {
+      "nome": "ElevenLabs Scribe v2 (API, idioma fixo em português)",
+      "licenca": "proprietário",
+      "grupos": {
+        "alvo": {
+          "entrevistas": 14,
+          "segmentos": 420,
+          "palavras": 4463,
+          "wer": 0.1909029800582568,
+          "wer_ic95": [
+            0.16303328217021754,
+            0.2256288650126437
+          ],
+          "cer": 0.10077519379844961,
+          "substituicoes": 0.10755097468070804,
+          "delecoes": 0.036074389424154155,
+          "insercoes": 0.04727761595339458,
+          "alucinacoes": 0.0,
+          "vazias": 0.002380952380952381,
+          "wer_sem_alucinacoes": 0.1909029800582568,
+          "wer_sem_alucinacoes_ic95": [
+            0.16261359985382925,
+            0.2251938287309749
+          ]
+        },
+        "controle": {
+          "entrevistas": 16,
+          "segmentos": 480,
+          "palavras": 6164,
+          "wer": 0.095554834523037,
+          "wer_ic95": [
+            0.07805510679998878,
+            0.1173313515776362
+          ],
+          "cer": 0.04942892792014589,
+          "substituicoes": 0.04412719013627515,
+          "delecoes": 0.020603504218040233,
+          "insercoes": 0.03082414016872161,
+          "alucinacoes": 0.0,
+          "vazias": 0.0,
+          "wer_sem_alucinacoes": 0.095554834523037,
+          "wer_sem_alucinacoes_ic95": [
+            0.07788335823643117,
+            0.11628958077360807
+          ]
+        },
+        "faixa:60–69": {
+          "entrevistas": 6,
+          "segmentos": 180,
+          "palavras": 2169,
+          "wer": 0.1751959428307976,
+          "wer_ic95": [
+            0.14926783183750592,
+            0.19893687235154114
+          ],
+          "cer": 0.09074176329836187,
+          "substituicoes": 0.10972798524665744,
+          "delecoes": 0.03135085292761641,
+          "insercoes": 0.03411710465652374,
+          "alucinacoes": 0.0,
+          "vazias": 0.0,
+          "wer_sem_alucinacoes": 0.1751959428307976,
+          "wer_sem_alucinacoes_ic95": [
+            0.1472569778633301,
+            0.19893190921228304
+          ]
+        },
+        "faixa:70–79": {
+          "entrevistas": 2,
+          "segmentos": 60,
+          "palavras": 653,
+          "wer": 0.19295558958652373,
+          "wer_ic95": null,
+          "cer": 0.11740243122200895,
+          "substituicoes": 0.09494640122511486,
+          "delecoes": 0.05053598774885146,
+          "insercoes": 0.04747320061255743,
+          "alucinacoes": 0.0,
+          "vazias": 0.0,
+          "wer_sem_alucinacoes": 0.19295558958652373,
+          "wer_sem_alucinacoes_ic95": null
+        },
+        "faixa:80 ou mais": {
+          "entrevistas": 6,
+          "segmentos": 180,
+          "palavras": 1641,
+          "wer": 0.21084704448507008,
+          "wer_ic95": [
+            0.15252416756176154,
+            0.28861154446177845
+          ],
+          "cer": 0.10773548072230356,
+          "substituicoes": 0.10968921389396709,
+          "delecoes": 0.03656307129798903,
+          "insercoes": 0.06459475929311395,
+          "alucinacoes": 0.0,
+          "vazias": 0.005555555555555556,
+          "wer_sem_alucinacoes": 0.21084704448507008,
+          "wer_sem_alucinacoes_ic95": [
+            0.15252416756176154,
+            0.2916972814107274
+          ]
+        },
+        "faixa:até 59 (controle)": {
+          "entrevistas": 16,
+          "segmentos": 480,
+          "palavras": 6164,
+          "wer": 0.095554834523037,
+          "wer_ic95": [
+            0.0776733565682562,
+            0.11679987029860267
+          ],
+          "cer": 0.04942892792014589,
+          "substituicoes": 0.04412719013627515,
+          "delecoes": 0.020603504218040233,
+          "insercoes": 0.03082414016872161,
+          "alucinacoes": 0.0,
+          "vazias": 0.0,
+          "wer_sem_alucinacoes": 0.095554834523037,
+          "wer_sem_alucinacoes_ic95": [
+            0.07849976221415994,
+            0.11720707921573358
+          ]
+        },
+        "genero:F": {
+          "entrevistas": 7,
+          "segmentos": 210,
+          "palavras": 2082,
+          "wer": 0.17002881844380405,
+          "wer_ic95": [
+            0.1396168701472203,
+            0.2293309805285678
+          ],
+          "cer": 0.09093575828688764,
+          "substituicoes": 0.09173871277617675,
+          "delecoes": 0.03554274735830932,
+          "insercoes": 0.042747358309317966,
+          "alucinacoes": 0.0,
+          "vazias": 0.004761904761904762,
+          "wer_sem_alucinacoes": 0.17002881844380405,
+          "wer_sem_alucinacoes_ic95": [
+            0.13776280047901393,
+            0.2285280584082454
+          ]
+        },
+        "genero:M": {
+          "entrevistas": 7,
+          "segmentos": 210,
+          "palavras": 2381,
+          "wer": 0.20915581688366233,
+          "wer_ic95": [
+            0.17462643342545112,
+            0.2450715235876572
+          ],
+          "cer": 0.109188194966976,
+          "substituicoes": 0.12137757244855103,
+          "delecoes": 0.036539269214615706,
+          "insercoes": 0.05123897522049559,
+          "alucinacoes": 0.0,
+          "vazias": 0.0,
+          "wer_sem_alucinacoes": 0.20915581688366233,
+          "wer_sem_alucinacoes_ic95": [
+            0.17596203404452265,
+            0.24710336296850383
+          ]
+        },
+        "qualidade:high": {
+          "entrevistas": 14,
+          "segmentos": 409,
+          "palavras": 4359,
+          "wer": 0.18972241339756826,
+          "wer_ic95": [
+            0.16243475825583045,
+            0.22034988224302066
+          ],
+          "cer": 0.10031362420440919,
+          "substituicoes": 0.10782289515944024,
+          "delecoes": 0.036017435191557694,
+          "insercoes": 0.045882083046570314,
+          "alucinacoes": 0.0,
+          "vazias": 0.0024449877750611247,
+          "wer_sem_alucinacoes": 0.18972241339756826,
+          "wer_sem_alucinacoes_ic95": [
+            0.16364270693514116,
+            0.22099536264346947
+          ]
+        },
+        "qualidade:low": {
+          "entrevistas": 6,
+          "segmentos": 11,
+          "palavras": 104,
+          "wer": 0.2403846153846154,
+          "wer_ic95": [
+            0.027777777777777776,
+            0.36607142857142855
+          ],
+          "cer": 0.12055335968379446,
+          "substituicoes": 0.09615384615384616,
+          "delecoes": 0.038461538461538464,
+          "insercoes": 0.10576923076923077,
+          "alucinacoes": 0.0,
+          "vazias": 0.0,
+          "wer_sem_alucinacoes": 0.2403846153846154,
+          "wer_sem_alucinacoes_ic95": [
+            0.027777777777777776,
+            0.36813186813186816
+          ]
+        }
+      },
+      "rtfx": 5.394151374146569,
+      "memoria_pico_mb": -1,
+      "carga_s": 0.0,
+      "cpu": "Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz",
+      "threads": 6,
+      "runtime": "API ElevenLabs",
+      "sha256_arquivos": [],
+      "confianca": {
+        "palavras": 4513,
+        "taxa_erradas": 0.15311322845114114,
+        "auroc": 0.8098219918046257,
+        "limiares": {
+          "-0.1": {
+            "marcadas": 0.15023266120097495,
+            "precisao": 0.532448377581121,
+            "revocacao": 0.5224312590448625
+          },
+          "-0.25": {
+            "marcadas": 0.09505871925548416,
+            "precisao": 0.6177156177156177,
+            "revocacao": 0.3835021707670043
+          },
+          "-0.5": {
+            "marcadas": 0.05052071792599158,
+            "precisao": 0.6929824561403509,
+            "revocacao": 0.22865412445730826
+          },
+          "-1.0": {
+            "marcadas": 0.012408597385331266,
+            "precisao": 0.8928571428571429,
+            "revocacao": 0.0723589001447178
+          },
+          "-2.0": {
+            "marcadas": 0.0008863283846665189,
+            "precisao": 1.0,
+            "revocacao": 0.005788712011577424
+          }
+        }
+      }
     }
+  },
+  "pendentes": {
+    "whisper-turbo-cpp": 73
   },
   "amostra": {
     "segmentos": 900,
@@ -734,28 +1489,112 @@
     "sha256_manifesto": "a784980aa942897abf2e427043170e4084dfa03908d466e17deb117e876e464d"
   },
   "config_versao": "1",
-  "commit": "b1c85cb",
-  "data": "2026-12-07",
+  "commit": "1b204c2",
+  "data": "2026-12-21",
   "pares_alvo": {
     "parakeet-v3 − whisper-turbo": {
       "diferenca": -0.561281649114945,
       "ic95": [
-        -0.839652928008028,
-        -0.34422881106776043
+        -0.8463017778870042,
+        -0.3574978869020757
       ]
     },
     "parakeet-v3 − whisper-small": {
       "diferenca": -0.40846963925610574,
       "ic95": [
-        -0.5918678344484416,
-        -0.25613012618289266
+        -0.5958652580833796,
+        -0.2455476967684679
+      ]
+    },
+    "parakeet-v3 − whisper-small-cpp": {
+      "diferenca": -0.1301814922697737,
+      "ic95": [
+        -0.15863386176907898,
+        -0.10613121976792066
+      ]
+    },
+    "parakeet-v3 − scribe-v2": {
+      "diferenca": -0.0024647098364328768,
+      "ic95": [
+        -0.028845104525457837,
+        0.02067489891969795
+      ]
+    },
+    "parakeet-v3 − scribe-v2-pt": {
+      "diferenca": 0.021734259466726413,
+      "ic95": [
+        0.00021381930762735674,
+        0.04437881813427268
       ]
     },
     "whisper-turbo − whisper-small": {
       "diferenca": 0.15281200985883936,
       "ic95": [
-        -0.11088486266232325,
-        0.4453300597634409
+        -0.12091690480041697,
+        0.45657474038409585
+      ]
+    },
+    "whisper-turbo − whisper-small-cpp": {
+      "diferenca": 0.4311001568451714,
+      "ic95": [
+        0.2164068255592175,
+        0.6825981557544233
+      ]
+    },
+    "whisper-turbo − scribe-v2": {
+      "diferenca": 0.5588169392785123,
+      "ic95": [
+        0.33940197289884283,
+        0.8112668728472573
+      ]
+    },
+    "whisper-turbo − scribe-v2-pt": {
+      "diferenca": 0.5830159085816715,
+      "ic95": [
+        0.35957064392554633,
+        0.8707085755813951
+      ]
+    },
+    "whisper-small − whisper-small-cpp": {
+      "diferenca": 0.27828814698633203,
+      "ic95": [
+        0.12244921674242275,
+        0.4517525753020956
+      ]
+    },
+    "whisper-small − scribe-v2": {
+      "diferenca": 0.40600492941967287,
+      "ic95": [
+        0.25071039664414946,
+        0.5851447072659799
+      ]
+    },
+    "whisper-small − scribe-v2-pt": {
+      "diferenca": 0.43020389872283216,
+      "ic95": [
+        0.27201695604400994,
+        0.6130192798677373
+      ]
+    },
+    "whisper-small-cpp − scribe-v2": {
+      "diferenca": 0.12771678243334084,
+      "ic95": [
+        0.09532462845675077,
+        0.16153593798374885
+      ]
+    },
+    "whisper-small-cpp − scribe-v2-pt": {
+      "diferenca": 0.15191575173650013,
+      "ic95": [
+        0.11841084237809305,
+        0.1895266019431357
+      ]
+    },
+    "scribe-v2 − scribe-v2-pt": {
+      "diferenca": 0.02419896930315929,
+      "ic95": [
+        0.008969847971592247,
+        0.045288018337886066
       ]
     }
   }

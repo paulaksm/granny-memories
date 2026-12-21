@@ -106,7 +106,7 @@ Cada requisito tem um critério de aceite verificável, em boa parte por scripts
 | ID | Requisito | Critério de aceite |
 | --- | --- | --- |
 | RF1 | Gravar ou importar áudio | O áudio é salvo íntegro e imutável e aparece na lista com a duração. |
-| RF2 | Transcrever com o Scribe v2, idioma automático e termos-chave | A transcrição vem com marcas de tempo por parágrafo. Sem rede, o áudio fica na fila e é reenviado depois. |
+| RF2 | Transcrever com o Scribe v2, no idioma principal do livro (padrão: português) e com termos-chave. O idioma é passado ao provedor de transcrição. | A transcrição vem com marcas de tempo por parágrafo. Sem rede, o áudio fica na fila e é reenviado depois. |
 | RF3 | Revisar a transcrição | Os trechos \[?\] são listados e editáveis, e a transcrição original continua guardada. |
 | RF4 | Limpar a transcrição preservando a voz | Há um arquivo limpo por áudio, sem reescrita, resumo ou troca de palavras. |
 | RF5 | Extrair átomos | O script de validação passa, e todo trecho literal existe na transcrição limpa. |
@@ -128,7 +128,7 @@ Tudo roda no celular, em TypeScript, com uma única exceção: a transcrição d
 | Componente | Escolha | Observação |
 | --- | --- | --- |
 | Aplicativo | Expo (React Native), development build, APK por EAS Build | As bibliotecas de IA têm código nativo e não rodam no Expo Go. |
-| Transcrição | ElevenLabs Scribe v2 (API em lote) | Aceita vários idiomas no mesmo áudio e termos-chave. A cobrança da API é de US$ 0,22 por hora, mais 20% com termos-chave. |
+| Transcrição | ElevenLabs Scribe v2 (API em lote) | Recebe o idioma principal do livro e aceita termos-chave. Com o idioma fixo, estrangeirismos soltos continuam sendo transcritos. A cobrança da API é de US$ 0,22 por hora, mais 20% com termos-chave. |
 | Chave da ElevenLabs | Armazenamento seguro de cada aparelho | Digitada uma vez na configuração e nunca embutida no APK. |
 | Modelo local | llama.rn com modelos GGUF | Um modelo residente por vez, usado por todos os agentes. Piso de 8 GB de RAM. |
 | Interface de modelo | ModeloLocal, com cada agente apontando para local ou API em um arquivo de configuração | O motor é trocável (LiteRT-LM é o plano B) e permite mover agentes para API sem refazer o app. |
@@ -206,7 +206,7 @@ O maior risco é a qualidade da prosa gerada por um modelo local pequeno, e ele 
 | Prosa fraca do modelo local no redator e no revisor | Alto | Teste de escrita antes das telas, interface de modelo trocável, e áudios e transcrições guardados para regenerar com modelos melhores |
 | Agentes pequenos erram os formatos exatos | Médio | Saída estruturada, validação por script e nova tentativa automática |
 | Memória e calor nos celulares | Alto | Um modelo residente, tarefas em sequência, pausa por bateria ou temperatura, medição nos dois aparelhos |
-| Transcrição fraca com mistura de idiomas ou ruído | Médio | Scribe v2 com detecção automática e termos-chave, tela de revisão da transcrição e orientação de gravação |
+| Transcrição fraca com mistura de idiomas ou ruído | Médio | Idioma principal fixo por livro (no benchmark, a detecção automática errou o idioma em 17% dos trechos curtos de pessoas com 60 anos ou mais), termos-chave, tela de revisão da transcrição e orientação de gravação |
 | Áudios em forma de conversa, sem contexto, em vez de monólogo | Médio | Orientação na tela de gravação e sugestões de tema |
 | Áudio processado fora do aparelho | Médio | Informar as autoras, conferir as configurações da conta e enviar apenas o áudio |
 | Perda do aparelho | Alto | Backup exportável feito pela autora |
@@ -260,7 +260,7 @@ Oito decisões estão fechadas, e doze questões dependem de informação ou de 
 - [ ] Qual modelo local usar (família Gemma 4 ou Qwen3), definido após o teste técnico?
 - [ ] O llama.rn oferece saída estruturada (JSON imposto) com o modelo escolhido?
 - [ ] Qual formato de leitura na exportação: PDF, ePub ou Word?
-- [ ] O livro terá só português ou aceita trechos em outros idiomas?
+- [x] O livro terá só português ou aceita trechos em outros idiomas? Um idioma principal por livro (padrão: português), passado ao provedor de transcrição; estrangeirismos soltos são aceitos (2026-12-20).
 - [ ] O nome do app é Granny Memories, igual ao do repositório?
 - [ ] Os agentes de escrita (redator e revisor) ficam locais ou vão para a API após o teste de escrita?
 

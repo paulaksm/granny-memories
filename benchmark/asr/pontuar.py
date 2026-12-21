@@ -146,6 +146,18 @@ def resumo(segs: list[dict], rng, n_boot: int) -> dict:
 
 # ---------- relatório ----------
 
+def coluna(nome: str) -> str:
+    """'OpenAI Whisper small (q8_0, whisper.cpp)' -> 'OpenAI Whisper small · whisper.cpp'."""
+    if " (" not in nome:
+        return nome
+    base, detalhe = nome.split(" (", 1)
+    return f"{base} · {detalhe.rstrip(')').split(', ')[-1]}"
+
+
+def mem(mb: int) -> str:
+    return "—" if mb < 0 else f"{mb} MB"
+
+
 def pct(x, casas=1):
     return "—" if x is None or x != x else f"{100 * x:.{casas}f}%"
 
@@ -168,16 +180,24 @@ def main() -> None:
     rng = np.random.default_rng(CONFIG["bootstrap"]["semente"])
     n_boot = CONFIG["bootstrap"]["reamostras"]
 
-    modelos = [m for m in CONFIG["modelos"] if (HIPOTESES / f"{m}.jsonl").exists()]
-    res: dict = {"modelos": {}, "amostra": amostra_info, "config_versao": CONFIG["versao"],
+    # Um modelo só entra com os 900 trechos e o registro da execução. Uma rodada interrompida
+    # fica listada como pendente, para ser retomada com transcrever.py.
+    modelos, pendentes = [], {}
+    for m in CONFIG["modelos"]:
+        arq = HIPOTESES / f"{m}.jsonl"
+        if not arq.exists():
+            continue
+        feitos = {h["id"] for h in ler_jsonl(arq)} & set(manifesto)
+        if len(feitos) == len(manifesto) and (HIPOTESES / f"{m}.execucao.json").exists():
+            modelos.append(m)
+        else:
+            pendentes[m] = len(feitos)
+    res: dict = {"modelos": {}, "pendentes": pendentes, "amostra": amostra_info, "config_versao": CONFIG["versao"],
                  "commit": commit_atual(), "data": datetime.date.today().isoformat()}
     segs_por_modelo: dict[str, list[dict]] = {}
 
     for m in modelos:
         hips = {h["id"]: h for h in ler_jsonl(HIPOTESES / f"{m}.jsonl")}
-        faltam = set(manifesto) - set(hips)
-        if faltam:
-            raise SystemExit(f"{m}: faltam {len(faltam)} segmentos; rode transcrever.py {m} de novo.")
         execucao = json.loads((HIPOTESES / f"{m}.execucao.json").read_text())
         segs, conf = [], []
         for ident, seg in manifesto.items():
@@ -208,7 +228,8 @@ def main() -> None:
              "grupos": {k: resumo(v, rng, n_boot) for k, v in grupos.items() if v},
              "rtfx": audio_s / decod_s, "memoria_pico_mb": execucao["memoria_pico_mb"],
              "carga_s": execucao["carga_s"], "cpu": execucao["cpu"], "threads": execucao["threads"],
-             "sherpa_onnx": execucao["sherpa_onnx"], # lista de {arquivo, sha256}: o hash fica em linha própria, longe do nome "tokens",
+             "runtime": execucao.get("runtime") or f"sherpa-onnx {execucao['sherpa_onnx']}",
+             # lista de {arquivo, sha256}: o hash fica em linha própria, longe do nome "tokens",
              # que o gitleaks confundiria com uma chave de API
              "sha256_arquivos": [{"arquivo": k, "sha256": v} for k, v in execucao["sha256_arquivos"].items()]}
         if conf:
@@ -246,7 +267,8 @@ def relatorio(res: dict, modelos: list[str]) -> str:
     w(f"- **Amostra:** {a['segmentos']} segmentos, {a['entrevistas']} entrevistas, {a['horas']:.2f} h de áudio "
       f"(CORAA-MuPe, split de teste, revisão `{CONFIG['dataset']['revisao'][:12]}`; manifesto `{a['sha256_manifesto'][:12]}`)")
     m0 = M[modelos[0]]
-    w(f"- **Máquina:** {m0['cpu']}, {m0['threads']} threads, só CPU · sherpa-onnx {m0['sherpa_onnx']}\n")
+    runtimes = sorted({M[m]["runtime"] for m in modelos})
+    w(f"- **Máquina:** {m0['cpu']}, {m0['threads']} threads, só CPU · {' · '.join(runtimes)}\n")
 
     w("## 1. Resultado principal: pessoas com 60 anos ou mais\n")
     w("WER: porcentagem de palavras erradas (menor é melhor). IC 95%: faixa onde o valor verdadeiro deve estar, "
@@ -259,15 +281,22 @@ def relatorio(res: dict, modelos: list[str]) -> str:
         w(f"| {M[m]['nome']} | **{pct(g['wer'])}** | {ic(g['wer_ic95'])} | {pct(g['wer_sem_alucinacoes'])} | "
           f"{ic(g['wer_sem_alucinacoes_ic95'])} | {pct(g['cer'])} | {pct(g['substituicoes'])} | "
           f"{pct(g['delecoes'])} | {pct(g['insercoes'])} | {pct(g['alucinacoes'])} | {pct(g['vazias'])} | "
-          f"{M[m]['rtfx']:.1f}× | {M[m]['memoria_pico_mb']} MB |")
+          f"{M[m]['rtfx']:.1f}× | {mem(M[m]['memoria_pico_mb'])} |")
     g = M[modelos[0]]["grupos"]["alvo"]
     w(f"\n{g['entrevistas']} entrevistas, {g['segmentos']} segmentos, {g['palavras']} palavras de referência.\n")
+    for m, n in res["pendentes"].items():
+        w(f"**Pendente:** {CONFIG['modelos'][m]['nome']}, com {n} de {a['segmentos']} segmentos transcritos. "
+          "Fica fora das tabelas até a rodada terminar.\n")
+    if any(CONFIG["modelos"][m]["tipo"] == "scribe" for m in modelos):
+        w("**Scribe:** roda nos servidores da ElevenLabs. O RTFx inclui o envio pela rede e não se compara "
+          "ao dos modelos locais, e a memória não se aplica.\n")
     w("**WER sem alucinações:** a mesma conta, sem os segmentos em que a hipótese tem mais que o dobro das "
       "palavras da referência (e no mínimo 4 a mais). Um segmento assim costuma ser uma repetição que só para "
       "no teto de 224 tokens e soma centenas de inserções. O Whisper original e o whisper.cpp detectam essas "
       "repetições e decodificam de novo, mas o sherpa-onnx não. A coluna mostra quanto do WER vem desse "
       "comportamento do decodificador e quanto vem do resto da fala. As alucinações continuam sendo erros "
-      "reais: a coluna principal é o WER completo.\n")
+      "reais: a coluna principal é o WER completo. As linhas do whisper.cpp mostram o mesmo modelo com o "
+      "fallback de temperatura.\n")
 
     w("## 2. Os modelos são diferentes de verdade?\n")
     w("Diferença de WER entre dois modelos nas mesmas entrevistas (60+). Se o IC 95% não cruza o zero, "
@@ -289,7 +318,7 @@ def relatorio(res: dict, modelos: list[str]) -> str:
     w("\n## 3. WER por faixa etária\n")
     w("A linha \"até 59\" é o controle: mostra quanto da dificuldade vem da idade de quem fala.\n")
     faixas = [r for _, _, r in CONFIG["faixas_etarias"]]
-    w("| Faixa | Entrevistas | " + " | ".join(M[m]["nome"].split(" (")[0] for m in modelos) + " |")
+    w("| Faixa | Entrevistas | " + " | ".join(coluna(M[m]["nome"]) for m in modelos) + " |")
     w("|---|---|" + "---|" * len(modelos))
     for f in faixas:
         k = f"faixa:{f}"
@@ -299,7 +328,7 @@ def relatorio(res: dict, modelos: list[str]) -> str:
         w(f"| {f} | {M[modelos[0]]['grupos'][k]['entrevistas']} | " + " | ".join(cel) + " |")
 
     w("\n## 4. WER por gênero e qualidade do áudio (60+)\n")
-    w("| Grupo | Entrevistas | " + " | ".join(M[m]["nome"].split(" (")[0] for m in modelos) + " |")
+    w("| Grupo | Entrevistas | " + " | ".join(coluna(M[m]["nome"]) for m in modelos) + " |")
     w("|---|---|" + "---|" * len(modelos))
     nomes = {"genero:F": "Mulheres", "genero:M": "Homens", "qualidade:high": "Áudio bom", "qualidade:low": "Áudio ruim"}
     for k, rot in nomes.items():

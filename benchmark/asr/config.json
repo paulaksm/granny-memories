@@ -19,6 +19,11 @@
   "limiar_duvida_app": -0.5,
   "threads": 6,
   "whisper_max_tokens": 224,
+  "whisper_cpp": {
+    "repo": "https://github.com/ggml-org/whisper.cpp",
+    "commit": "c331e9ca30b539cb5104150cabd654b6d6cd011c",
+    "parametros": { "best_of": 5, "beam_size": -1, "temperature": 0.0, "temperature_inc": 0.2, "entropy_thold": 2.4, "logprob_thold": -1.0 }
+  },
   "modelos": {
     "parakeet-v3": {
       "nome": "NVIDIA Parakeet TDT 0.6B v3 (int8, sherpa-onnx)",
@@ -43,6 +48,42 @@
       "licenca": "MIT",
       "tipo": "whisper",
       "arquivos": { "encoder": "small-encoder.int8.onnx", "decoder": "small-decoder.int8.onnx", "tokens": "small-tokens.txt" }
+    },
+    "whisper-turbo-cpp": {
+      "nome": "OpenAI Whisper large-v3-turbo (q8_0, whisper.cpp)",
+      "repo": "ggerganov/whisper.cpp",
+      "revisao": "5359861c739e955e79d9a303bcbc70fb988958b1",
+      "licenca": "MIT",
+      "tipo": "whisper.cpp",
+      "arquivos": { "modelo": "ggml-large-v3-turbo-q8_0.bin" }
+    },
+    "whisper-small-cpp": {
+      "nome": "OpenAI Whisper small (q8_0, whisper.cpp)",
+      "repo": "ggerganov/whisper.cpp",
+      "revisao": "5359861c739e955e79d9a303bcbc70fb988958b1",
+      "licenca": "MIT",
+      "tipo": "whisper.cpp",
+      "arquivos": { "modelo": "ggml-small-q8_0.bin" }
+    },
+    "scribe-v2": {
+      "nome": "ElevenLabs Scribe v2 (API, o do app)",
+      "repo": null,
+      "revisao": null,
+      "licenca": "proprietário",
+      "tipo": "scribe",
+      "api": "https://api.elevenlabs.io/v1/speech-to-text",
+      "parametros": { "model_id": "scribe_v2", "timestamps_granularity": "word", "tag_audio_events": "false" },
+      "arquivos": {}
+    },
+    "scribe-v2-pt": {
+      "nome": "ElevenLabs Scribe v2 (API, idioma fixo em português)",
+      "repo": null,
+      "revisao": null,
+      "licenca": "proprietário",
+      "tipo": "scribe",
+      "api": "https://api.elevenlabs.io/v1/speech-to-text",
+      "parametros": { "model_id": "scribe_v2", "timestamps_granularity": "word", "tag_audio_events": "false", "language_code": "por" },
+      "arquivos": {}
     }
   }
 }
