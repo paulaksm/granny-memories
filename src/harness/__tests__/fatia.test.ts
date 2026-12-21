@@ -16,6 +16,7 @@ import {
 } from '../serializar';
 import {
   corrigirDuvida,
+  LIMIAR_DUVIDA_SCRIBE,
   listarDuvidas,
   paragrafosDoScribe,
   paragrafosParaTexto,
@@ -43,6 +44,18 @@ describe('transcrição', () => {
   test('pausa abre parágrafo e baixa confiança vira [?]', () => {
     const texto = paragrafosParaTexto(paragrafosDoScribe(resposta));
     expect(texto).toBe('[00:00] Toda sexta.\n\n[00:03] [?Mirtes] cortava.\n');
+  });
+
+  test('o limiar do Scribe marca -0,3 e deixa -0,1 (escolhido no benchmark)', () => {
+    expect(LIMIAR_DUVIDA_SCRIBE).toBe(-0.2);
+    const r = {
+      words: [
+        { text: 'ficava', start: 0, end: 0.4, type: 'word', logprob: -0.3 },
+        { text: ' ', type: 'spacing' },
+        { text: 'feliz.', start: 0.4, end: 0.8, type: 'word', logprob: -0.1 },
+      ],
+    };
+    expect(paragrafosParaTexto(paragrafosDoScribe(r))).toBe('[00:00] [?ficava] feliz.\n');
   });
 
   test('correção troca só a marca escolhida', () => {

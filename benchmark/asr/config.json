@@ -16,7 +16,7 @@
   },
   "faixas_etarias": [[0, 59, "até 59 (controle)"], [60, 69, "60–69"], [70, 79, "70–79"], [80, 200, "80 ou mais"]],
   "bootstrap": { "reamostras": 2000, "semente": 7 },
-  "limiar_duvida_app": -0.5,
+  "limiar_duvida_app": -0.2,
   "threads": 6,
   "whisper_max_tokens": 224,
   "whisper_cpp": {

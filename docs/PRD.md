@@ -107,7 +107,7 @@ Cada requisito tem um critério de aceite verificável, em boa parte por scripts
 | --- | --- | --- |
 | RF1 | Gravar ou importar áudio | O áudio é salvo íntegro e imutável e aparece na lista com a duração. |
 | RF2 | Transcrever com o Scribe v2, no idioma principal do livro (padrão: português) e com termos-chave. O idioma é passado ao provedor de transcrição. | A transcrição vem com marcas de tempo por parágrafo. Sem rede, o áudio fica na fila e é reenviado depois. |
-| RF3 | Revisar a transcrição | Os trechos \[?\] são listados e editáveis, e a transcrição original continua guardada. |
+| RF3 | Revisar a transcrição | Os trechos \[?\] são listados e editáveis, e a transcrição original continua guardada. O limiar de confiança que gera \[?\] é escolhido por provedor de transcrição, a partir do benchmark. |
 | RF4 | Limpar a transcrição preservando a voz | Há um arquivo limpo por áudio, sem reescrita, resumo ou troca de palavras. |
 | RF5 | Extrair átomos | O script de validação passa, e todo trecho literal existe na transcrição limpa. |
 | RF6 | Gerar o guia de voz | O rascunho traz exemplos reais com fonte, e a autora aprova ou corrige cada traço. |

@@ -19,10 +19,15 @@ export class ErroScribe extends Error {
   }
 }
 
-/** Sem language_code: o idioma é detectado automaticamente (vários idiomas no mesmo áudio). */
+/**
+ * O idioma principal do livro vai em language_code (PRD, RF2). Sem ele, o Scribe detecta o
+ * idioma sozinho e, no benchmark, tomou por outro idioma 17% dos trechos curtos de pessoas
+ * com 60 anos ou mais (docs/decisoes.md, 2026-12-20). Estrangeirismos soltos continuam saindo.
+ */
 export async function transcrever(
   arquivo: ArquivoAudio,
   chave: string | null,
+  idioma: string,
   nome = 'audio.m4a',
 ): Promise<RespostaScribe> {
   if (!chave) throw new ErroScribe('sem-chave', 'Falta a chave da ElevenLabs na Configuração.');
@@ -30,6 +35,7 @@ export async function transcrever(
   corpo.append('model_id', MODELO_SCRIBE);
   corpo.append('timestamps_granularity', 'word');
   corpo.append('tag_audio_events', 'false');
+  corpo.append('language_code', idioma);
   corpo.append('file', arquivo, nome);
 
   let resposta: Response;

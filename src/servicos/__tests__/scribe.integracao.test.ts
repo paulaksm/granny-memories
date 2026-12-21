@@ -19,7 +19,7 @@ const chave = (() => {
 (audio && chave ? describe : describe.skip)('Scribe v2 (rede)', () => {
   test('áudio sintético vira parágrafos com marcas de tempo', async () => {
     const blob = new Blob([readFileSync(audio!)], { type: 'audio/mp4' });
-    const resposta = await transcrever(blob, chave, 'sintetico.m4a');
+    const resposta = await transcrever(blob, chave, 'por', 'sintetico.m4a');
     const texto = paragrafosParaTexto(paragrafosDoScribe(resposta));
     console.log(`idioma: ${resposta.language_code}\n${texto}duvidosas: ${listarDuvidas(texto).length}`);
     expect(resposta.language_code).toMatch(/^p(t|or)/);

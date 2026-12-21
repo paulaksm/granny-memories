@@ -18,8 +18,15 @@ export type RespostaScribe = {
 
 /** Pausa (s) que abre um parágrafo novo. */
 export const PAUSA_PARAGRAFO = 1.5;
-/** Palavras com logprob abaixo disto viram [?palavra] (probabilidade < ~60%). Calibrado no S24: um nome próprio errado ("Meping" por "Mappin") veio com -0,66. */
-export const LIMIAR_DUVIDA = -0.5;
+/**
+ * Palavras do Scribe com logprob abaixo disto viram [?palavra] (probabilidade < ~82%). O limiar
+ * é do provedor: o mesmo valor marca o dobro de palavras no Parakeet. Escolhido no benchmark
+ * (docs/benchmark-transcricao-resultados.md, Scribe com idioma fixo, pessoas com 60 anos ou mais):
+ * marca cerca de 1 palavra em 10, e 6 em cada 10 marcadas estão erradas, com 42% dos erros
+ * marcados (23% com o -0,5 anterior). No S24, um nome próprio errado ("Meping" por "Mappin")
+ * veio com -0,66.
+ */
+export const LIMIAR_DUVIDA_SCRIBE = -0.2;
 const PALAVRAS_POR_PARAGRAFO = 120;
 
 export type Paragrafo = { inicio: number; texto: string };
@@ -47,7 +54,7 @@ export function paragrafosDoScribe(resp: RespostaScribe): Paragrafo[] {
       destino = { inicio, partes: [], palavras: 0 };
       abertos.push(destino);
     }
-    const duvidosa = p.type !== 'audio_event' && p.logprob !== undefined && p.logprob < LIMIAR_DUVIDA;
+    const duvidosa = p.type !== 'audio_event' && p.logprob !== undefined && p.logprob < LIMIAR_DUVIDA_SCRIBE;
     destino.partes.push(duvidosa ? `[?${p.text}]` : p.text);
     destino.palavras += 1;
     fimAnterior = p.end ?? inicio;

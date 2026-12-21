@@ -29,7 +29,7 @@ from normalizacao import normalizar
 
 RELATORIO = RAIZ_REPO / "docs" / "benchmark-transcricao-resultados.md"
 RESULTADOS = AQUI / "resultados.json"
-LIMIARES = [-0.1, -0.25, -0.5, -1.0, -2.0]
+LIMIARES = [-0.1, -0.2, -0.25, -0.5, -1.0, -2.0]
 PONTUACAO = set(".,!?;:…\"'()[]-–—")
 
 
@@ -351,7 +351,8 @@ def relatorio(res: dict, modelos: list[str]) -> str:
         w("| Limiar (log-prob) | Palavras marcadas | Precisão | Revocação |")
         w("|---|---|---|---|")
         for t, v in c["limiares"].items():
-            marca = " (o do app)" if float(t) == CONFIG["limiar_duvida_app"] else ""
+            # o limiar do app é o do Scribe: cada provedor tem o seu
+            marca = " (o do app)" if float(t) == CONFIG["limiar_duvida_app"] and CONFIG["modelos"][m]["tipo"] == "scribe" else ""
             w(f"| {t}{marca} | {pct(v['marcadas'])} | {pct(v['precisao'])} | {pct(v['revocacao'])} |")
         w("")
     if sem:

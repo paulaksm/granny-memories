@@ -124,3 +124,10 @@ Registro de decisões do projeto: data, decisão, motivo e seção do PRD afetad
 - **Motivo:** no benchmark, com detecção automática (a configuração atual do app), o Scribe v2 tomou por outro idioma 17% dos trechos de pessoas com 60 anos ou mais (6% no controle), quase todos curtos, e errou 92% das palavras neles. Nos trechos em que acertou o idioma, errou menos que o Parakeet (15,4% contra 19,2%). O idioma da autora já é conhecido no início, então não precisa ser adivinhado. O efeito do idioma fixo está sendo medido (`scribe-v2-pt`).
 - **Fora desta decisão:** a mudança no código do app (`src/servicos/scribe.ts` e a configuração do livro).
 - **PRD afetado:** RF2, Arquitetura ("Transcrição"), Riscos ("Transcrição fraca com mistura de idiomas ou ruído") e a questão em aberto sobre trechos em outros idiomas. Já atualizados.
+
+## 2026-12-21: limiar de [?] do Scribe em −0,2
+
+- **Decisão:** o Scribe marca com `[?]` as palavras com log-prob abaixo de −0,2 (antes, −0,5). O limiar é do provedor de transcrição: o mesmo valor marca o dobro de palavras no Parakeet. O app passa a mandar o idioma principal do livro (`language_code`, padrão `por`) ao Scribe.
+- **Motivo:** no benchmark (Scribe com idioma fixo, pessoas com 60 anos ou mais), o −0,5 marcava só 23% das palavras erradas. O −0,2 marca cerca de 1 palavra em 10, e 6 em cada 10 marcadas estão erradas, com 42% dos erros marcados. Limiares mais sensíveis marcam mais erros, mas também muitas palavras certas: com −0,05, seriam 19 palavras em 100 e 60% dos erros. As omissões nunca recebem `[?]`, porque não há palavra onde pôr a marca. A revisão da autora continua necessária.
+- **A conferir:** o limiar em áudios reais e longos das autoras (os trechos do benchmark têm até 30 s). A faixa de `qualidade` do cabeçalho da transcrição limpa (acima de 3% de `[?]`: média; acima de 8%: baixa) foi pensada para o limiar antigo e tende a cair mais vezes para "média" ou "baixa" quando a autora aceita as marcas sem corrigir.
+- **PRD afetado:** RF3 (limiar por provedor, a partir do benchmark). Já atualizado.

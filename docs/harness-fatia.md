@@ -40,10 +40,10 @@ Regras do runner:
 
 ### 2. Transcrição (Scribe v2)
 
-- `POST /v1/speech-to-text`, `model_id=scribe_v2`, sem `language_code` (detecção automática), cabeçalho `xi-api-key` lido do armazenamento seguro.
+- `POST /v1/speech-to-text`, `model_id=scribe_v2`, `language_code` com o idioma principal do livro (padrão `por`; decisão de 2026-12-20), cabeçalho `xi-api-key` lido do armazenamento seguro.
 - A resposta JSON vai inteira para `raw/audio-NN.json`, imutável.
 - `raw/audio-NN.txt` é derivado por código: palavras agrupadas em parágrafos por pausa (≥ 1,5 s entre palavras), cada parágrafo começando com `[mm:ss]` do primeiro termo.
-- Palavras com baixa confiança do Scribe (probabilidade abaixo de um limite a calibrar) saem como `[?palavra]` no `.txt`.
+- Palavras com baixa confiança do Scribe (log-prob abaixo de −0,2, o limiar do Scribe escolhido no benchmark de transcrição) saem como `[?palavra]` no `.txt`.
 
 ### Correção mínima (RF3 mínimo)
 

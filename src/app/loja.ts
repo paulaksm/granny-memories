@@ -12,7 +12,9 @@ import { ModeloLlama } from '../modelo/llama';
 import { ErroScribe, transcrever } from '../servicos/scribe';
 import { ArquivosExpo, arquivoDeAudio, caminhoNativo } from './arquivosExpo';
 
-export type Livro = { id: string; titulo: string };
+/** idioma: o idioma principal do livro (ISO 639-3), passado à transcrição (PRD, RF2). */
+export type Livro = { id: string; titulo: string; idioma?: string };
+export const IDIOMA_PADRAO = 'por';
 export type Capitulo = { id: string; livroId: string; titulo: string; audios: string[] };
 export type Audio = {
   id: string;
@@ -216,9 +218,11 @@ async function transcreverAgora(id: string) {
   try {
     const chave = await SecureStore.getItemAsync(CHAVE_ELEVENLABS);
     const f = arquivoDeAudio(audio.arquivo);
+    const livro = estado.dados.livros.find((l) => l.id === audio.livroId);
+    const idioma = livro?.idioma ?? IDIOMA_PADRAO;
     let duracao = '';
     const pedir = async (): Promise<RespostaScribe> => {
-      const r = await transcrever(f as unknown as Blob, chave, audio.arquivo);
+      const r = await transcrever(f as unknown as Blob, chave, idioma, audio.arquivo);
       const fim = Math.max(0, ...(r.words ?? []).map((w) => w.end ?? 0));
       duracao = marcaTempo(fim);
       return r;

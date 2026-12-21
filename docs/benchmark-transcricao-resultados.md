@@ -2,7 +2,7 @@
 
 Gerado por `benchmark/asr/pontuar.py`. Não edite à mão: rode o benchmark de novo. Como foi feito e por quê: [benchmark-transcricao.md](benchmark-transcricao.md).
 
-- **Data:** 2026-12-21 · **commit:** `1b204c2` · **config:** versão 1
+- **Data:** 2026-12-21 · **commit:** `7ae39ca` · **config:** versão 1
 - **Amostra:** 900 segmentos, 30 entrevistas, 1.03 h de áudio (CORAA-MuPe, split de teste, revisão `d3d5f9c699bd`; manifesto `a784980aa942`)
 - **Máquina:** Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz, 6 threads, só CPU · API ElevenLabs · sherpa-onnx 2.0.3 · whisper.cpp c331e9ca30b5
 
@@ -80,8 +80,9 @@ O app marca com `[?]` as palavras de baixa confiança para a autora corrigir. Is
 | Limiar (log-prob) | Palavras marcadas | Precisão | Revocação |
 |---|---|---|---|
 | -0.1 | 28.2% | 35.8% | 79.5% |
+| -0.2 | 21.8% | 40.9% | 70.2% |
 | -0.25 | 19.4% | 42.8% | 65.3% |
-| -0.5 (o do app) | 11.9% | 53.3% | 49.7% |
+| -0.5 | 11.9% | 53.3% | 49.7% |
 | -1.0 | 3.6% | 79.5% | 22.3% |
 | -2.0 | 0.7% | 89.3% | 4.8% |
 
@@ -90,8 +91,9 @@ O app marca com `[?]` as palavras de baixa confiança para a autora corrigir. Is
 | Limiar (log-prob) | Palavras marcadas | Precisão | Revocação |
 |---|---|---|---|
 | -0.1 | 58.6% | 31.6% | 76.1% |
+| -0.2 | 47.2% | 35.6% | 69.1% |
 | -0.25 | 43.8% | 37.0% | 66.7% |
-| -0.5 (o do app) | 30.5% | 43.7% | 54.7% |
+| -0.5 | 30.5% | 43.7% | 54.7% |
 | -1.0 | 13.9% | 59.3% | 33.9% |
 | -2.0 | 3.1% | 82.8% | 10.5% |
 
@@ -100,8 +102,9 @@ O app marca com `[?]` as palavras de baixa confiança para a autora corrigir. Is
 | Limiar (log-prob) | Palavras marcadas | Precisão | Revocação |
 |---|---|---|---|
 | -0.1 | 16.9% | 65.0% | 59.9% |
+| -0.2 (o do app) | 12.4% | 71.0% | 48.2% |
 | -0.25 | 10.9% | 73.3% | 43.8% |
-| -0.5 (o do app) | 6.0% | 84.7% | 27.8% |
+| -0.5 | 6.0% | 84.7% | 27.8% |
 | -1.0 | 2.2% | 96.0% | 11.4% |
 | -2.0 | 0.4% | 94.1% | 1.9% |
 
@@ -110,8 +113,9 @@ O app marca com `[?]` as palavras de baixa confiança para a autora corrigir. Is
 | Limiar (log-prob) | Palavras marcadas | Precisão | Revocação |
 |---|---|---|---|
 | -0.1 | 15.0% | 53.2% | 52.2% |
+| -0.2 (o do app) | 10.7% | 60.3% | 42.3% |
 | -0.25 | 9.5% | 61.8% | 38.4% |
-| -0.5 (o do app) | 5.1% | 69.3% | 22.9% |
+| -0.5 | 5.1% | 69.3% | 22.9% |
 | -1.0 | 1.2% | 89.3% | 7.2% |
 | -2.0 | 0.1% | 100.0% | 0.6% |
 
