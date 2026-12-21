@@ -15,6 +15,18 @@ import { ArquivosExpo, arquivoDeAudio, caminhoNativo } from './arquivosExpo';
 /** idioma: o idioma principal do livro (ISO 639-3), passado à transcrição (PRD, RF2). */
 export type Livro = { id: string; titulo: string; idioma?: string };
 export const IDIOMA_PADRAO = 'por';
+/** Os idiomas que a autora pode escolher para os áudios do livro (códigos do Scribe). */
+export const IDIOMAS: { codigo: string; nome: string }[] = [
+  { codigo: 'por', nome: 'Português' },
+  { codigo: 'spa', nome: 'Espanhol' },
+  { codigo: 'ita', nome: 'Italiano' },
+  { codigo: 'eng', nome: 'Inglês' },
+  { codigo: 'fra', nome: 'Francês' },
+  { codigo: 'deu', nome: 'Alemão' },
+  { codigo: 'jpn', nome: 'Japonês' },
+];
+export const nomeDoIdioma = (codigo?: string) =>
+  IDIOMAS.find((i) => i.codigo === (codigo ?? IDIOMA_PADRAO))?.nome ?? codigo ?? 'Português';
 export type Capitulo = { id: string; livroId: string; titulo: string; audios: string[] };
 export type Audio = {
   id: string;
@@ -127,6 +139,12 @@ export async function statusDosAudios(): Promise<Record<string, StatusAudio>> {
 export async function renomearLivro(id: string, titulo: string) {
   const d = estado.dados;
   await salvar({ ...d, livros: d.livros.map((l) => (l.id === id ? { ...l, titulo } : l)) });
+}
+
+/** Vale para os próximos áudios: as transcrições já feitas são imutáveis. */
+export async function definirIdiomaLivro(id: string, idioma: string) {
+  const d = estado.dados;
+  await salvar({ ...d, livros: d.livros.map((l) => (l.id === id ? { ...l, idioma } : l)) });
 }
 
 export async function excluirLivro(id: string, apagarAudios: boolean) {

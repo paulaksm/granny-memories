@@ -1,6 +1,6 @@
-// Livro: linha do tempo, capítulos com ordem por setas, prévia, nome e exclusão.
+// Livro: linha do tempo, capítulos com ordem por setas, prévia, nome, idioma e exclusão.
 import { useFocusEffect } from '@react-navigation/native';
-import { ArrowDown, ArrowUp, BookOpen, ChevronRight, Mic, Pencil, Trash2 } from 'lucide-react-native';
+import { ArrowDown, ArrowUp, BookOpen, ChevronRight, Languages, Mic, Pencil, Trash2 } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import {
@@ -17,9 +17,13 @@ import {
   type Audio,
   capituloDoAudio,
   definirCapitulo,
+  definirIdiomaLivro,
   excluirLivro,
+  IDIOMA_PADRAO,
+  IDIOMAS,
   guardarEmLivro,
   moverNoCapitulo,
+  nomeDoIdioma,
   renomearLivro,
   rotuloAudio,
   type StatusAudio,
@@ -57,6 +61,7 @@ export function Livro({ route, navigation }: Props<'Livro'>) {
   const [editarNome, setEditarNome] = useState(false);
   const [nome, setNome] = useState(livro?.titulo ?? '');
   const [excluir, setExcluir] = useState(false);
+  const [escolherIdioma, setEscolherIdioma] = useState(false);
   const [apagarAudios, setApagarAudios] = useState(false);
   const [capituloDe, setCapituloDe] = useState<string | null>(null);
 
@@ -145,6 +150,13 @@ export function Livro({ route, navigation }: Props<'Livro'>) {
             {capitulos.length} {capitulos.length === 1 ? 'capítulo' : 'capítulos'} · {audios.length}{' '}
             {audios.length === 1 ? 'áudio' : 'áudios'}
           </Text>
+          <BotaoSecundario
+            rotulo={`Idioma: ${nomeDoIdioma(livro.idioma)}`}
+            icone={Languages}
+            altura={48}
+            onPress={() => setEscolherIdioma(true)}
+            estilo={{ alignSelf: 'flex-start' }}
+          />
         </View>
 
         <Pressable
@@ -270,6 +282,37 @@ export function Livro({ route, navigation }: Props<'Livro'>) {
           }}
         />
         <BotaoSecundario rotulo="Cancelar" onPress={() => setEditarNome(false)} />
+      </Folha>
+
+      <Folha visivel={escolherIdioma} onFechar={() => setEscolherIdioma(false)} titulo="Em que idioma você grava?">
+        <Text style={tipo.body}>
+          A transcrição usa este idioma. Palavras de outras línguas no meio da fala continuam aparecendo.
+        </Text>
+        {IDIOMAS.map((op) => {
+          const marcado = (livro.idioma ?? IDIOMA_PADRAO) === op.codigo;
+          return (
+            <Pressable
+              key={op.codigo}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: marcado }}
+              onPress={async () => {
+                await definirIdiomaLivro(livroId, op.codigo);
+                setEscolherIdioma(false);
+                toast(`Idioma do livro: ${op.nome}. Vale para os próximos áudios.`);
+              }}
+              style={{ minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: espaco[3], borderWidth: 2, borderColor: marcado ? cor.tawny : cor.line, borderRadius: raio.botao, paddingHorizontal: espaco[4] }}
+            >
+              <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: cor.inkBorder, alignItems: 'center', justifyContent: 'center' }}>
+                {marcado && <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: cor.tawny }} />}
+              </View>
+              <Text style={tipo.buttonSmall}>{op.nome}</Text>
+            </Pressable>
+          );
+        })}
+        <Text style={[tipo.body, { color: cor.inkSoft, fontSize: 15 }]}>
+          Os áudios já transcritos continuam como estão. A ghost writer escreve o livro em português.
+        </Text>
+        <BotaoSecundario rotulo="Cancelar" onPress={() => setEscolherIdioma(false)} />
       </Folha>
 
       <Folha visivel={!!capituloDe} onFechar={() => setCapituloDe(null)} titulo="Em qual capítulo?">
