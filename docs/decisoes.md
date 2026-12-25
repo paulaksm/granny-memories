@@ -132,3 +132,23 @@ Registro de decisões do projeto: data, decisão, motivo e seção do PRD afetad
 - **Escolha do idioma:** a autora escolhe o idioma na tela do livro, entre português (padrão), espanhol, italiano, inglês, francês, alemão e japonês. Vale para os próximos áudios: as transcrições já feitas não mudam. Os agentes continuam escrevendo em português.
 - **A conferir:** o limiar em áudios reais e longos das autoras (os trechos do benchmark têm até 30 s). A faixa de `qualidade` do cabeçalho da transcrição limpa (acima de 3% de `[?]`: média; acima de 8%: baixa) foi pensada para o limiar antigo e tende a cair mais vezes para "média" ou "baixa" quando a autora aceita as marcas sem corrigir.
 - **PRD afetado:** RF3 (limiar por provedor, a partir do benchmark). Já atualizado.
+
+## 2026-12-25: faixas de qualidade da transcrição
+
+- **Decisão:** a `qualidade` do cabeçalho passa a ser "média" acima de 8% de palavras com `[?]` e "baixa" acima de 15% (antes, 3% e 8%). Os cortes valem para o Scribe com limiar −0,2.
+- **Motivo:** no benchmark (Scribe com idioma fixo, 30 entrevistas), a proporção de `[?]` por entrevista acompanha o erro real (correlação de 0,95), mas com os cortes antigos nenhuma das 14 entrevistas de pessoas com 60 anos ou mais saía como "boa". Com os novos, são 5 boas (WER de 12% a 17%), 6 médias (15% a 22%) e 3 baixas (25% a 39%).
+- **Limite:** os cortes foram escolhidos nos mesmos dados em que são descritos, com entrevistas de cerca de 2 minutos. Falta conferir em áudios reais das autoras. Outro provedor de transcrição pede outros cortes.
+- **PRD afetado:** nenhum (o PRD não fixa os valores).
+
+## 2026-12-25: escuta cega de trechos discordantes
+
+- **Resultado:** a autora ouviu 12 trechos curtos de pessoas com 60 anos ou mais, escolhidos por haver discordância, e apontou a versão mais fiel entre a referência do corpus, o Scribe e o Parakeet, sem saber qual era qual. Escolheu a referência em 6, o Scribe em 4, o Parakeet em 1 e nenhuma em 1. Comparando os dois modelos com o que ela ouviu, o Scribe ficou mais perto em 7 trechos, o Parakeet em 2, e houve empate em 3.
+- **Leitura:** a referência é confiável na maior parte, mas às vezes arruma a fala ou pula palavras, o que conta como erro dos modelos. A amostra é pequena e escolhida pela discordância: não serve para recalcular o WER.
+- **PRD afetado:** nenhum.
+
+## 2026-12-25: Parakeet como transcrição sem internet (proposta, em teste)
+
+- **Proposta:** sem conexão, o app oferece à autora transcrever no aparelho com o Parakeet TDT v3 ou esperar a internet. O Scribe continua sendo o padrão. Uma transcrição feita no aparelho pode ser refeita com o Scribe, sem sobrescrever a original. O `[?]` do Parakeet usaria o limiar −0,5.
+- **Motivo:** com o Gemma já local, o caminho do áudio ao capítulo funcionaria sem internet.
+- **Antes de aprovar:** teste técnico no S24, com áudio sintético de 5 minutos, medindo tempo e memória.
+- **PRD afetado, se aprovada:** RF2, Arquitetura ("Transcrição") e a questão em aberto sobre o `whisper.rn`.

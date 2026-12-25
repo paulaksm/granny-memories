@@ -117,7 +117,7 @@ export class Runner {
       }
       const duvidas = listarDuvidas(revisado).length;
       const total = (revisado.match(/[\p{L}]+/gu) ?? []).length || 1;
-      const qualidade = duvidas / total > 0.08 ? 'baixa' : duvidas / total > 0.03 ? 'média' : 'boa';
+      const qualidade = duvidas / total > 0.15 ? 'baixa' : duvidas / total > 0.08 ? 'média' : 'boa';
       const duracaoArq = `${PASTAS.raw}/${audio}.duracao`;
       const duracao = (await this.arq.existe(duracaoArq)) ? await this.arq.ler(duracaoArq) : '';
       const corpo = paragrafos.map((p, i) => `[${p.marca}] ${limpos[i]}`).join('\n\n');

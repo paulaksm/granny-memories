@@ -56,7 +56,7 @@ Regras do runner:
 
 - Roda **por parágrafo**, mantendo a marca de tempo fora do pedido ao modelo. Assim o modelo não consegue juntar, reordenar nem perder parágrafos.
 - Esquema: `{ "texto": string }` por parágrafo.
-- A `qualidade` do cabeçalho é calculada por código, pela proporção de palavras duvidosas `[?]` (acima de 3%: média; acima de 8%: baixa). Assim não há uma chamada extra ao modelo.
+- A `qualidade` do cabeçalho é calculada por código, pela proporção de palavras duvidosas `[?]` (acima de 8%: média; acima de 15%: baixa; cortes calibrados para o Scribe com limiar −0,2). Assim não há uma chamada extra ao modelo.
 - Se um parágrafo for recusado pela verificação nas duas tentativas, fica o texto revisado, sem limpeza, e a etapa registra um aviso. Na dúvida, entra a fala como foi dita.
 - O código monta `clean/audio-NN.md` com o cabeçalho do prompt original (`arquivo`, `duração`, `qualidade`).
 - **Verificação `limpeza` (nova, só código):** cada palavra do parágrafo limpo precisa existir no parágrafo bruto correspondente, exceto as marcas `[?…]`. Palavra nova é erro (o prompt proíbe trocar palavras). Parágrafo limpo com menos da metade das palavras do bruto vira aviso (possível resumo). Isso cobre o critério do RF4.
