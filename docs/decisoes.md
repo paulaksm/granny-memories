@@ -152,3 +152,17 @@ Registro de decisões do projeto: data, decisão, motivo e seção do PRD afetad
 - **Motivo:** com o Gemma já local, o caminho do áudio ao capítulo funcionaria sem internet.
 - **Antes de aprovar:** teste técnico no S24, com áudio sintético de 5 minutos, medindo tempo e memória.
 - **PRD afetado, se aprovada:** RF2, Arquitetura ("Transcrição") e a questão em aberto sobre o `whisper.rn`.
+
+## 2026-12-25: teste técnico do Parakeet no S24
+
+- **Resultado:** no Galaxy S24, só CPU, 4 threads, fora do app (sherpa-onnx 2.0.4 pela linha de comando, com corte nas pausas pelo Silero VAD), o Parakeet TDT v3 int8 transcreveu um áudio sintético de 5 minutos em 26 s, contando a carga do modelo, com pico de 1,1 GB de memória residente. A temperatura da bateria subiu 0,4 °C. Uma única rodada.
+- **Leitura:** tempo e memória não são obstáculo. O Gemma 4 chega a 2,9 GB no app, e os dois não precisam ficar carregados juntos.
+- **Falta:** integrar ao app (biblioteca nativa do sherpa-onnx, que precisa conviver com a do llama.rn, e download do modelo, cerca de 670 MB) e medir dentro dele. O gasto de bateria não foi medido: o teste é curto demais.
+- **PRD afetado:** nenhum até a proposta ser aprovada.
+
+## 2026-12-25: Parakeet aprovado para transcrição sem internet
+
+- **Decisão:** a autora aprovou o Parakeet TDT v3 como opção no aparelho quando não há conexão, nos termos da proposta deste dia. O Scribe continua sendo o padrão.
+- **Motivo:** o teste no S24 mostrou que tempo e memória não são obstáculo, e o app passa a funcionar inteiro sem internet.
+- **Ainda não implementado:** integração do sherpa-onnx ao app.
+- **PRD afetado:** Princípios (offline), RF2, Arquitetura (tabela de tecnologias), tabela de privacidade, Requisitos não funcionais e Questões em aberto. Já atualizados.

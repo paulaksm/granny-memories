@@ -48,7 +48,7 @@ Sete regras valem para todo o produto e prevalecem sobre qualquer decisão de im
 4. **Neutralidade editorial.** O app nunca pondera se uma história vale ser contada por motivos religiosos, culturais ou sociais. Cortes e reordenações têm razão estrutural, e a decisão é sempre da autora.
 5. **A autora aprova toda mudança** no livro e no guia de voz. Os agentes só propõem.
 6. **Tudo é rastreável.** Cada afirmação factual do livro aponta para o átomo e o áudio de origem.
-7. **Funciona offline**, exceto a transcrição.
+7. **Funciona offline.** A transcrição usa o Scribe quando há internet e, sem ela, pode ser feita no aparelho, se a autora escolher.
 
 ## Escopo
 
@@ -106,7 +106,7 @@ Cada requisito tem um critério de aceite verificável, em boa parte por scripts
 | ID | Requisito | Critério de aceite |
 | --- | --- | --- |
 | RF1 | Gravar ou importar áudio | O áudio é salvo íntegro e imutável e aparece na lista com a duração. |
-| RF2 | Transcrever com o Scribe v2, no idioma principal do livro (padrão: português) e com termos-chave. O idioma é passado ao provedor de transcrição. | A transcrição vem com marcas de tempo por parágrafo. Sem rede, o áudio fica na fila e é reenviado depois. |
+| RF2 | Transcrever com o Scribe v2, no idioma principal do livro (padrão: português) e com termos-chave. O idioma é passado ao provedor de transcrição. | A transcrição vem com marcas de tempo por parágrafo. Sem conexão, a autora escolhe entre transcrever no aparelho com o Parakeet TDT v3 ou esperar a internet. Uma transcrição feita no aparelho pode ser refeita com o Scribe, sem sobrescrever a original. |
 | RF3 | Revisar a transcrição | Os trechos \[?\] são listados e editáveis, e a transcrição original continua guardada. O limiar de confiança que gera \[?\] é escolhido por provedor de transcrição, a partir do benchmark. |
 | RF4 | Limpar a transcrição preservando a voz | Há um arquivo limpo por áudio, sem reescrita, resumo ou troca de palavras. |
 | RF5 | Extrair átomos | O script de validação passa, e todo trecho literal existe na transcrição limpa. |
@@ -123,12 +123,13 @@ Cada requisito tem um critério de aceite verificável, em boa parte por scripts
 
 ## Arquitetura
 
-Tudo roda no celular, em TypeScript, com uma única exceção: a transcrição de áudio na ElevenLabs.
+Tudo roda no celular, em TypeScript, com uma única exceção: a transcrição de áudio na ElevenLabs, que é o padrão. Sem conexão, a transcrição também pode ser feita no aparelho.
 
 | Componente | Escolha | Observação |
 | --- | --- | --- |
 | Aplicativo | Expo (React Native), development build, APK por EAS Build | As bibliotecas de IA têm código nativo e não rodam no Expo Go. |
 | Transcrição | ElevenLabs Scribe v2 (API em lote) | Recebe o idioma principal do livro e aceita termos-chave. Com o idioma fixo, estrangeirismos soltos continuam sendo transcritos. A cobrança da API é de US$ 0,22 por hora, mais 20% com termos-chave. |
+| Transcrição sem internet (ainda não implementada) | NVIDIA Parakeet TDT 0.6B v3 (int8, sherpa-onnx), no aparelho | Licença CC-BY-4.0, com crédito à NVIDIA. Cerca de 670 MB para baixar. Corta o áudio nas pausas (Silero VAD). Marca `[?]` com limiar −0,5. Cobre línguas europeias (sem japonês) e não permite fixar o idioma. No S24, fora do app: 5 minutos de áudio em 26 s, com 1,1 GB de memória. |
 | Chave da ElevenLabs | Armazenamento seguro de cada aparelho | Digitada uma vez na configuração e nunca embutida no APK. |
 | Modelo local | llama.rn com modelos GGUF | Um modelo residente por vez, usado por todos os agentes. Piso de 8 GB de RAM. |
 | Interface de modelo | ModeloLocal, com cada agente apontando para local ou API em um arquivo de configuração | O motor é trocável (LiteRT-LM é o plano B) e permite mover agentes para API sem refazer o app. |
@@ -169,11 +170,11 @@ fechamento/relatorio.md, itens/, status.json
 
 ## Dados e privacidade
 
-Só o áudio sai do aparelho, e só para ser transcrito. Todo o resto fica no celular.
+Só o áudio sai do aparelho, e só quando é transcrito pelo Scribe. Todo o resto fica no celular.
 
 | Dado | Onde fica | Sai do aparelho? |
 | --- | --- | --- |
-| Áudios originais | Aparelho | Sim, para a ElevenLabs, no momento da transcrição |
+| Áudios originais | Aparelho | Sim, para a ElevenLabs, no momento da transcrição. Não sai se for transcrito no aparelho |
 | Transcrições, átomos, capítulos, guia de voz, decisões | Aparelho | Não |
 | Conversas com o maestro | Aparelho | Não |
 | Chave da ElevenLabs | Armazenamento seguro do aparelho | Não |
@@ -193,8 +194,8 @@ As metas de tempo e calor só podem ser fixadas depois do teste técnico nos apa
 | Memória | Um modelo residente por vez, com margem para o app dentro de 8 GB | Medição no teste técnico |
 | Tempo de redação de um capítulo | A definir; roda em segundo plano, sem travar a tela | Medição no teste técnico |
 | Bateria e calor | Tarefas longas pausam com bateria baixa ou aquecimento (proposta) | Medição no teste técnico |
-| Offline | Tudo funciona sem internet, menos a transcrição | Teste com o aparelho em modo avião |
-| Falha de rede na transcrição | O áudio fica na fila e é reenviado, sem perda | Teste com a rede interrompida |
+| Offline | Tudo funciona sem internet, inclusive a transcrição feita no aparelho | Teste com o aparelho em modo avião |
+| Falha de rede na transcrição | Sem perda: a autora transcreve no aparelho ou tenta de novo quando houver internet | Teste com a rede interrompida |
 | Integridade dos dados | Áudios e transcrições originais nunca são alterados | Verificação por hash nos testes |
 
 ## Riscos e mitigações
@@ -256,7 +257,8 @@ Oito decisões estão fechadas, e doze questões dependem de informação ou de 
 - [ ] Quem é a pessoa para quem o app é feito, e dá para mostrar o resultado a ela antes do post?
 - [ ] As horas da assinatura Creative valem para a API do Scribe, ou usamos os créditos de hacktoberfest.com/my?
 - [ ] O que as configurações da conta ElevenLabs dizem sobre o uso do áudio no treinamento?
-- [ ] Aceitar o whisper.rn como transcrição alternativa, para quem clonar o repositório rodar sem conta paga (depois do prazo)?
+- [x] Transcrição alternativa sem a ElevenLabs? Parakeet TDT v3 no aparelho, no lugar do `whisper.rn`, para quando não há internet (2026-12-25).
+- [ ] Quem clonar o repositório sem chave da ElevenLabs também usa o Parakeet com internet?
 - [ ] Qual modelo local usar (família Gemma 4 ou Qwen3), definido após o teste técnico?
 - [ ] O llama.rn oferece saída estruturada (JSON imposto) com o modelo escolhido?
 - [ ] Qual formato de leitura na exportação: PDF, ePub ou Word?
