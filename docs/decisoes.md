@@ -180,5 +180,5 @@ Registro de decisões do projeto: data, decisão, motivo e seção do PRD afetad
 - **Resultado:** build de desenvolvimento no S24, com áudio sintético de 24 s. Em modo avião, o app transcreveu com o Parakeet em cerca de 7 s. Depois, com internet, "Refazer pela internet" gravou a transcrição do Scribe sem sobrescrever a original, e o Gemma limpou e extraiu as ideias (cerca de 2 min) no mesmo processo. Sem erros nem fechamento do app. As bibliotecas do sherpa-onnx somam 28,8 MB ao APK.
 - **Corrigido no teste:** o erro de uma transcrição aparecia no cartão do download; agora os downloads têm erro próprio. A tela fica ligada durante o download.
 - **Observado:** ligar o modo avião interrompe o download, que recomeça o arquivo do início.
-- **Falta:** build autônomo (preview), áudio longo dentro do app e pico de memória durante a transcrição no app (medido só fora dele).
+- **Falta:** áudio longo dentro do app e pico de memória durante a transcrição no app (medido só fora dele). A versão autônoma (preview, 152 MB) foi instalada no S24 depois; a transcrição sem internet ainda não foi repetida nela.
 - **PRD afetado:** Arquitetura (o Parakeet deixa de constar como não implementado). Já atualizado.
