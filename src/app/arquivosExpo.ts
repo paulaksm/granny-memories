@@ -46,4 +46,4 @@ export function arquivoDeAudio(nome: string): File {
 }
 
 /** Caminho sem "file://", como o llama.rn espera. */
-export const caminhoNativo = (f: File) => decodeURI(f.uri.replace(/^file:\/\//, ''));
+export const caminhoNativo = (f: { uri: string }) => decodeURI(f.uri.replace(/^file:\/\//, ''));

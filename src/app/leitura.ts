@@ -116,3 +116,12 @@ export async function lerCapitulo(capituloId: string): Promise<CapituloTela | nu
 }
 
 export const segundosDe = (marca: string) => segundos(marca);
+
+/** Transcrição feita no aparelho que ainda pode ser refeita com o Scribe. */
+export async function podeRefazer(audioId: string): Promise<boolean> {
+  const rawJson = `${PASTAS.raw}/${audioId}.json`;
+  if (!(await arq.existe(rawJson))) return false;
+  if (await arq.existe(`${PASTAS.clean}/${audioId}.md`)) return false;
+  if (await arq.existe(`${PASTAS.raw}/${audioId}.scribe.json`)) return false;
+  return JSON.parse(await arq.ler(rawJson)).provedor === 'parakeet';
+}

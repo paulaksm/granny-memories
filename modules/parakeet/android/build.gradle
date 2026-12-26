@@ -1,0 +1,64 @@
+// Transcrição no aparelho com o Parakeet (PRD, RF2). As bibliotecas oficiais do sherpa-onnx
+// (Apache 2.0) são baixadas no build, com versão e hash fixos: nada binário entra no Git.
+import java.security.MessageDigest
+
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+def versao = '2.0.4'
+// SHA-256 do cabeçalho C publicado nessa versão (confere a integridade do download).
+def sha256Cabecalho = '584fab7e0a2e5efc2655fcf181f5949bf2fb506fbec0994c042cdf57b3ed277b'
+def release = "https://github.com/k2-fsa/sherpa-onnx/releases/download/v${versao}"
+def pasta = new File(buildDir, "sherpa-${versao}")
+
+def baixar = { String url, String nome, String sha256 ->
+  def destino = new File(pasta, nome)
+  if (!destino.exists()) {
+    pasta.mkdirs()
+    def parcial = new File(pasta, "${nome}.parcial")
+    new URL(url).withInputStream { entrada -> parcial.withOutputStream { it << entrada } }
+    parcial.renameTo(destino)
+  }
+  def hash = MessageDigest.getInstance('SHA-256').digest(destino.bytes).encodeHex().toString()
+  if (hash != sha256) {
+    destino.delete()
+    throw new GradleException("Hash inesperado em ${nome}: ${hash}")
+  }
+  return destino
+}
+
+def pacote = baixar("${release}/sherpa-onnx-v${versao}-android.tar.bz2", 'android.tar.bz2',
+  'f173fd0253aba5a2258816a72dc2789e34f9a7ac27d29994e347adb9bdfe7305')
+baixar("https://raw.githubusercontent.com/k2-fsa/sherpa-onnx/v${versao}/sherpa-onnx/c-api/c-api.h", 'c-api.h',
+  sha256Cabecalho)
+
+copy {
+  from(tarTree(resources.bzip2(pacote))) {
+    include '**/arm64-v8a/libsherpa-onnx-c-api.so', '**/arm64-v8a/libonnxruntime.so'
+    eachFile { it.path = "arm64-v8a/${it.name}" }
+    includeEmptyDirs = false
+  }
+  into new File(pasta, 'jniLibs')
+}
+
+group = 'expo.modules.parakeet'
+version = '1.0.0'
+
+android {
+  namespace 'expo.modules.parakeet'
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+    ndk { abiFilters 'arm64-v8a' }
+    externalNativeBuild {
+      cmake {
+        arguments "-DSHERPA_DIR=${pasta.absolutePath}", '-DANDROID_STL=none'
+        abiFilters 'arm64-v8a'
+      }
+    }
+  }
+  externalNativeBuild { cmake { path 'src/main/cpp/CMakeLists.txt' } }
+  sourceSets { main { jniLibs.srcDirs += [new File(pasta, 'jniLibs')] } }
+}

@@ -122,3 +122,35 @@ describe('runner', () => {
     expect(estado.livro.redigir?.status).toBe('ok');
   });
 });
+
+describe('refazer transcrição feita no aparelho', () => {
+  const feita = (provedor?: 'parakeet') => ({ provedor, words: [{ text: 'bolo', start: 0, end: 1, type: 'word' }] });
+  const nova = { words: [{ text: 'bolo.', start: 0, end: 1, type: 'word' }] };
+  const modelo = {} as ModeloLocal;
+
+  test('guarda a original e troca só a cópia revisável', async () => {
+    const arq = new ArquivosEmMemoria();
+    const runner = new Runner(arq, modelo);
+    await runner.transcrever('audio-01', async () => feita('parakeet'));
+    const original = await arq.ler('transcricoes/raw/audio-01.json');
+    await runner.refazerTranscricao('audio-01', async () => nova);
+    expect(await arq.ler('transcricoes/raw/audio-01.json')).toBe(original);
+    expect(await arq.ler('transcricoes/revisada/audio-01.txt')).toBe('[00:00] bolo.\n');
+    expect(await runner.podeRefazer('audio-01')).toBe(false);
+  });
+
+  test('se falhar, a anterior continua valendo; transcrição do Scribe não se refaz', async () => {
+    const arq = new ArquivosEmMemoria();
+    const runner = new Runner(arq, modelo);
+    await runner.transcrever('audio-01', async () => feita('parakeet'));
+    await expect(
+      runner.refazerTranscricao('audio-01', async () => {
+        throw new Error('sem rede');
+      }),
+    ).rejects.toThrow('sem rede');
+    expect(await arq.ler('transcricoes/revisada/audio-01.txt')).toBe('[00:00] bolo\n');
+    expect((await runner.estado())['audio-01']?.transcrever?.status).toBe('ok');
+    await runner.transcrever('audio-02', async () => feita());
+    expect(await runner.podeRefazer('audio-02')).toBe(false);
+  });
+});

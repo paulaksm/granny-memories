@@ -1,15 +1,24 @@
 // Configuração (fora do fluxo): chave da ElevenLabs, jeito de contar, modelo e privacidade.
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import * as SecureStore from 'expo-secure-store';
 import { ChevronRight, Download } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Aviso, BarraProgresso, BotaoPrincipal, BotaoSecundario, Cabecalho, Campo, e, Tag, Tela } from '../componentes';
-import { baixarModelo, CHAVE_ELEVENLABS, TAMANHO_MODELO, useLoja } from '../loja';
+import {
+  baixarModelo,
+  baixarParakeet,
+  CHAVE_ELEVENLABS,
+  TAMANHO_MODELO,
+  TAMANHO_PARAKEET,
+  useLoja,
+} from '../loja';
 import type { Props } from '../navegacao';
 import { cor, espaco, tipo } from '../tema';
 
 export function Configuracao({ navigation }: Props<'Configuracao'>) {
-  const { modelo, progressoModelo, erro } = useLoja();
+  const { modelo, progressoModelo, parakeet, progressoParakeet, erroModelo, erroParakeet } = useLoja();
+  const baixando = modelo === 'baixando' || parakeet === 'baixando';
   const [chave, setChave] = useState('');
   const [guardada, setGuardada] = useState(false);
   const [mostrar, setMostrar] = useState(false);
@@ -17,6 +26,15 @@ export function Configuracao({ navigation }: Props<'Configuracao'>) {
   useEffect(() => {
     SecureStore.getItemAsync(CHAVE_ELEVENLABS).then((v) => setGuardada(!!v));
   }, []);
+
+  // Com a tela apagada o Android pode interromper o download.
+  useEffect(() => {
+    if (!baixando) return;
+    activateKeepAwakeAsync('download');
+    return () => {
+      deactivateKeepAwake('download');
+    };
+  }, [baixando]);
 
   const salvarChave = async () => {
     await SecureStore.setItemAsync(CHAVE_ELEVENLABS, chave.trim());
@@ -68,14 +86,37 @@ export function Configuracao({ navigation }: Props<'Configuracao'>) {
               <Aviso tom="neutro">Deixe o app aberto até o download terminar.</Aviso>
             </>
           )}
-          {erro && modelo === 'ausente' && <Aviso tom="erro">{erro}</Aviso>}
+          {erroModelo && <Aviso tom="erro">{erroModelo}</Aviso>}
+        </View>
+
+        <View style={{ gap: espaco[3] }}>
+          <Text style={tipo.section}>Transcrição sem internet</Text>
+          <Text style={[tipo.body, { color: cor.inkSoft }]}>
+            Opcional. Sem internet, seus áudios podem virar texto no próprio celular. Parakeet, um modelo aberto da
+            NVIDIA (licença CC BY 4.0).
+          </Text>
+          <Tag
+            tipo={parakeet === 'baixado' ? 'pronto' : parakeet === 'baixando' ? 'transcrevendo' : 'fila'}
+            rotulo={parakeet === 'baixado' ? 'Baixado' : parakeet === 'baixando' ? `Baixando · ${Math.round(progressoParakeet * 100)}%` : 'Não baixado'}
+          />
+          <Text style={[tipo.body, { color: cor.inkSoft }]}>Tamanho: {TAMANHO_PARAKEET}. Use o Wi-Fi.</Text>
+          {parakeet === 'ausente' && (
+            <BotaoPrincipal rotulo="Baixar transcrição" icone={Download} onPress={baixarParakeet} />
+          )}
+          {parakeet === 'baixando' && (
+            <>
+              <BarraProgresso fracao={progressoParakeet} />
+              <Aviso tom="neutro">Deixe o app aberto até o download terminar.</Aviso>
+            </>
+          )}
+          {erroParakeet && <Aviso tom="erro">{erroParakeet}</Aviso>}
         </View>
 
         <View style={{ gap: espaco[3] }}>
           <Text style={tipo.section}>O que sai do seu celular</Text>
           <View style={[e.cartao, { gap: espaco[2] }]}>
             <Text style={tipo.buttonSmall}>Sai: só o áudio</Text>
-            <Text style={[tipo.body, { color: cor.inkSoft }]}>E só durante a transcrição.</Text>
+            <Text style={[tipo.body, { color: cor.inkSoft }]}>E só quando é transcrito pela internet.</Text>
           </View>
           <View style={[e.cartao, { gap: espaco[2] }]}>
             <Text style={tipo.buttonSmall}>Fica no celular</Text>

@@ -129,7 +129,7 @@ Tudo roda no celular, em TypeScript, com uma única exceção: a transcrição d
 | --- | --- | --- |
 | Aplicativo | Expo (React Native), development build, APK por EAS Build | As bibliotecas de IA têm código nativo e não rodam no Expo Go. |
 | Transcrição | ElevenLabs Scribe v2 (API em lote) | Recebe o idioma principal do livro e aceita termos-chave. Com o idioma fixo, estrangeirismos soltos continuam sendo transcritos. A cobrança da API é de US$ 0,22 por hora, mais 20% com termos-chave. |
-| Transcrição sem internet (ainda não implementada) | NVIDIA Parakeet TDT 0.6B v3 (int8, sherpa-onnx), no aparelho | Licença CC-BY-4.0, com crédito à NVIDIA. Cerca de 670 MB para baixar. Corta o áudio nas pausas (Silero VAD). Marca `[?]` com limiar −0,5. Cobre línguas europeias (sem japonês) e não permite fixar o idioma. No S24, fora do app: 5 minutos de áudio em 26 s, com 1,1 GB de memória. |
+| Transcrição sem internet | NVIDIA Parakeet TDT 0.6B v3 (int8, sherpa-onnx), no aparelho | Licença CC-BY-4.0, com crédito à NVIDIA. Cerca de 670 MB para baixar. Corta o áudio nas pausas (Silero VAD). Marca `[?]` com limiar −0,5. Cobre línguas europeias (sem japonês) e não permite fixar o idioma. No S24, fora do app: 5 minutos de áudio em 26 s, com 1,1 GB de memória. |
 | Chave da ElevenLabs | Armazenamento seguro de cada aparelho | Digitada uma vez na configuração e nunca embutida no APK. |
 | Modelo local | llama.rn com modelos GGUF | Um modelo residente por vez, usado por todos os agentes. Piso de 8 GB de RAM. |
 | Interface de modelo | ModeloLocal, com cada agente apontando para local ou API em um arquivo de configuração | O motor é trocável (LiteRT-LM é o plano B) e permite mover agentes para API sem refazer o app. |

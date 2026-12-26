@@ -16,10 +16,12 @@ import {
 } from '../serializar';
 import {
   corrigirDuvida,
+  LIMIAR_DUVIDA_PARAKEET,
   LIMIAR_DUVIDA_SCRIBE,
   listarDuvidas,
   paragrafosDoScribe,
   paragrafosParaTexto,
+  respostaDoParakeet,
 } from '../transcricao';
 
 const CLEAN =
@@ -198,5 +200,30 @@ describe('estatísticas de estilo', () => {
     expect(e.oralidade).toEqual([['né', 2], ['olha', 1]]);
     expect(e.pessoa).toEqual([['eu', 1], ['a gente', 3], ['nós', 0]]);
     expect(e.expressoes.map(([t]) => t)).toContain('gente ia');
+  });
+});
+
+describe('transcrição no aparelho (Parakeet)', () => {
+  const resposta = respostaDoParakeet([
+    {
+      inicio: 3,
+      fim: 6,
+      tokens: [' To', 'da', ' sex', 'ta', '.'],
+      tempos: [0, 0.1, 0.4, 0.5, 0.7],
+      logprobs: [-0.1, -0.1, -0.4, -0.2, -3],
+    },
+    { inicio: 10, fim: 11, tokens: [' Bolo'], tempos: [0.2], logprobs: [-0.3] },
+  ]);
+
+  test('junta os tokens em palavras e soma os log-probs, sem a pontuação', () => {
+    const palavras = resposta.words!.filter((p) => p.type === 'word');
+    expect(palavras.map((p) => p.text)).toEqual(['Toda', 'sexta.', 'Bolo']);
+    expect(palavras[1].logprob).toBeCloseTo(-0.6);
+    expect(palavras[1].start).toBeCloseTo(3.4);
+  });
+
+  test('usa o limiar do Parakeet e abre parágrafo na pausa', () => {
+    expect(LIMIAR_DUVIDA_PARAKEET).toBeLessThan(LIMIAR_DUVIDA_SCRIBE);
+    expect(paragrafosParaTexto(paragrafosDoScribe(resposta))).toBe('[00:03] Toda [?sexta.]\n\n[00:10] Bolo\n');
   });
 });

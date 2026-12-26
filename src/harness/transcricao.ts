@@ -10,7 +10,12 @@ export type PalavraScribe = {
   logprob?: number;
 };
 
+export type Provedor = 'scribe' | 'parakeet';
+
+/** O formato do Scribe; a transcrição no aparelho é convertida para ele. */
 export type RespostaScribe = {
+  /** Ausente nas transcrições do Scribe (inclusive as já guardadas). */
+  provedor?: Provedor;
   language_code?: string;
   text?: string;
   words?: PalavraScribe[];
@@ -27,7 +32,47 @@ export const PAUSA_PARAGRAFO = 1.5;
  * veio com -0,66.
  */
 export const LIMIAR_DUVIDA_SCRIBE = -0.2;
+/** No Parakeet, o benchmark marcou 12% das palavras com -0,5 (53% delas erradas). */
+export const LIMIAR_DUVIDA_PARAKEET = -0.5;
 const PALAVRAS_POR_PARAGRAFO = 120;
+
+/** Um trecho entre pausas, como o módulo nativo devolve (modules/parakeet). Tempos em segundos. */
+export type TrechoParakeet = {
+  inicio: number;
+  fim: number;
+  tokens: string[];
+  /** Início de cada token, a partir do começo do trecho. */
+  tempos: number[];
+  logprobs: number[];
+};
+
+const SO_PONTUACAO = /^[\p{P}\s]+$/u;
+
+/**
+ * Junta os tokens em palavras (espaço inicial abre palavra). O log-prob da palavra é a soma
+ * dos tokens dela, sem a pontuação, como no benchmark (benchmark/asr/pontuar.py).
+ */
+export function respostaDoParakeet(trechos: TrechoParakeet[]): RespostaScribe {
+  const words: PalavraScribe[] = [];
+  for (const t of trechos) {
+    let atual: PalavraScribe | null = null;
+    t.tokens.forEach((token, i) => {
+      const momento = t.inicio + (t.tempos[i] ?? 0);
+      const lp = SO_PONTUACAO.test(token) ? 0 : (t.logprobs[i] ?? 0);
+      if (atual === null || /^[ ▁]/.test(token)) {
+        const texto = token.replace(/^[ ▁]+/, '');
+        if (words.length > 0) words.push({ text: ' ', type: 'spacing' });
+        atual = { text: texto, start: momento, end: momento, type: 'word', logprob: lp };
+        words.push(atual);
+      } else {
+        atual.text += token;
+        atual.logprob = (atual.logprob ?? 0) + lp;
+      }
+      atual.end = Math.min(t.fim, momento + 0.08);
+    });
+  }
+  return { provedor: 'parakeet', words };
+}
 
 export type Paragrafo = { inicio: number; texto: string };
 
@@ -36,6 +81,7 @@ export function paragrafosDoScribe(resp: RespostaScribe): Paragrafo[] {
   const paragrafos: Paragrafo[] = [];
   const abertos: Aberto[] = [];
   let fimAnterior: number | null = null;
+  const limiar = resp.provedor === 'parakeet' ? LIMIAR_DUVIDA_PARAKEET : LIMIAR_DUVIDA_SCRIBE;
 
   for (const p of resp.words ?? []) {
     const atual: Aberto | undefined = abertos[abertos.length - 1];
@@ -54,7 +100,7 @@ export function paragrafosDoScribe(resp: RespostaScribe): Paragrafo[] {
       destino = { inicio, partes: [], palavras: 0 };
       abertos.push(destino);
     }
-    const duvidosa = p.type !== 'audio_event' && p.logprob !== undefined && p.logprob < LIMIAR_DUVIDA_SCRIBE;
+    const duvidosa = p.type !== 'audio_event' && p.logprob !== undefined && p.logprob < limiar;
     destino.partes.push(duvidosa ? `[?${p.text}]` : p.text);
     destino.palavras += 1;
     fimAnterior = p.end ?? inicio;

@@ -15,7 +15,14 @@ import {
   SeloOrigem,
   Tela,
 } from '../componentes';
-import { audioLimpo, corrigirPalavra, lerTranscricao, type ParagrafoTela, segundosDe } from '../leitura';
+import {
+  audioLimpo,
+  corrigirPalavra,
+  lerTranscricao,
+  type ParagrafoTela,
+  podeRefazer,
+  segundosDe,
+} from '../leitura';
 import { rotuloAudio, useLoja } from '../loja';
 import type { Props } from '../navegacao';
 import { usarTocador } from '../tocador';
@@ -30,11 +37,13 @@ export function Transcricao({ route, navigation }: Props<'Transcricao'>) {
   const [nova, setNova] = useState('');
   const [corrigidas, setCorrigidas] = useState(0);
   const [jaLimpo, setJaLimpo] = useState(false);
+  const [refazivel, setRefazivel] = useState(false);
   const tocador = usarTocador(audioId);
 
   const carregar = useCallback(() => {
     lerTranscricao(audioId).then(setParagrafos);
     audioLimpo(audioId).then(setJaLimpo);
+    podeRefazer(audioId).then(setRefazivel);
   }, [audioId]);
   useFocusEffect(carregar);
 
@@ -125,6 +134,19 @@ export function Transcricao({ route, navigation }: Props<'Transcricao'>) {
               )}
             </Text>
           ))
+        )}
+
+        {refazivel && (
+          <View style={{ gap: espaco[2] }}>
+            <Text style={[tipo.body, { color: cor.inkSoft }]}>
+              Este texto foi feito no celular. Com internet, dá para refazer com mais precisão. As correções feitas aqui
+              serão substituídas.
+            </Text>
+            <BotaoSecundario
+              rotulo="Refazer pela internet"
+              onPress={() => navigation.replace('Carregando', { tipo: 'transcrever', alvo: audioId, refazer: true })}
+            />
+          </View>
         )}
       </View>
 

@@ -92,6 +92,28 @@ export class Runner {
     });
   }
 
+  /** Se o áudio tem transcrição feita no aparelho que ainda pode ser refeita com o Scribe. */
+  async podeRefazer(audio: string): Promise<boolean> {
+    const rawJson = `${PASTAS.raw}/${audio}.json`;
+    if (!(await this.arq.existe(rawJson))) return false;
+    if (await this.arq.existe(`${PASTAS.clean}/${audio}.md`)) return false;
+    if (await this.arq.existe(`${PASTAS.raw}/${audio}.scribe.json`)) return false;
+    return (JSON.parse(await this.arq.ler(rawJson)) as RespostaScribe).provedor === 'parakeet';
+  }
+
+  /**
+   * Refaz com o Scribe uma transcrição feita no aparelho (PRD, RF2). A original não é
+   * sobrescrita; só a cópia revisável é trocada. Se falhar, a anterior continua valendo.
+   */
+  async refazerTranscricao(audio: string, transcrever: () => Promise<RespostaScribe>) {
+    if (!(await this.podeRefazer(audio))) throw new Error('Esta transcrição não pode mais ser refeita.');
+    const resposta = await transcrever();
+    const texto = paragrafosParaTexto(paragrafosDoScribe(resposta));
+    await this.arq.escrever(`${PASTAS.raw}/${audio}.scribe.txt`, texto);
+    await this.arq.escrever(`${PASTAS.raw}/${audio}.scribe.json`, JSON.stringify(resposta));
+    await this.arq.escrever(`${PASTAS.revisada}/${audio}.txt`, texto);
+  }
+
   // ---------------------------------------------------------------- 3. limpar
   async limpar(audio: string) {
     return this.rodar(audio, 'limpar', async () => {

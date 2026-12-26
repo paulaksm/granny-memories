@@ -24,7 +24,7 @@ gravar ──► transcrever ──► corrigir ──► limpar ──► separ
 ```
 
 1. **Gravar ou escolher um áudio.** O original é guardado e nunca é alterado.
-2. **Transcrever** com o ElevenLabs Scribe v2, no idioma do livro (português, por padrão). Palavras de baixa confiança aparecem como `[?]` e a autora toca nelas para corrigir.
+2. **Transcrever** com o ElevenLabs Scribe v2, no idioma do livro (português, por padrão). Palavras de baixa confiança aparecem como `[?]` e a autora toca nelas para corrigir. Sem internet, ela pode transcrever no próprio celular com o [Parakeet TDT v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) (NVIDIA, CC BY 4.0), pelo [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0), e depois refazer com o Scribe.
 3. **Limpar** hesitações e ruídos parágrafo a parágrafo, sem trocar palavras. Uma verificação por código recusa qualquer palavra que não estava no áudio.
 4. **Separar as ideias.** Cada ideia leva um trecho literal da transcrição, e o código confere que o trecho existe.
 5. **Aprender o jeito de contar.** Estatísticas calculadas por código (ritmo, expressões, marcas de oralidade), trechos reais como exemplo e no máximo três traços descritos pelo modelo. A autora responde "isso sou eu" ou "não sou eu" a cada um; só os aprovados entram na escrita.

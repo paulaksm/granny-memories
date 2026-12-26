@@ -29,7 +29,7 @@ const FONTES = {
 
 export function Carregando({ route, navigation }: Props<'Carregando'>) {
   useKeepAwake();
-  const { tipo: t, alvo } = route.params;
+  const { tipo: t, alvo, noAparelho, refazer } = route.params;
   const { tarefa, dados } = useLoja();
   const [erro, setErro] = useState<string | null>(null);
   const iniciado = useRef(false);
@@ -48,9 +48,9 @@ export function Carregando({ route, navigation }: Props<'Carregando'>) {
     setErro(null);
     try {
       if (t === 'transcrever') {
-        await transcreverAudio(alvo);
+        await transcreverAudio(alvo, noAparelho ? 'parakeet' : 'scribe', refazer);
         const s = lerEstado();
-        if (s.semRede.includes(alvo)) return navigation.replace('SemRede', { audioId: alvo });
+        if (s.semRede.includes(alvo) && !refazer) return navigation.replace('SemRede', { audioId: alvo });
         if (s.erro) throw new Error(s.erro);
         navigation.replace('Transcricao', { audioId: alvo });
       } else if (t === 'ler') {
@@ -79,7 +79,7 @@ export function Carregando({ route, navigation }: Props<'Carregando'>) {
     <Tela rodape={<BotaoSecundario rotulo="Voltar para o livro" onPress={voltarAoLivro} />}>
       <Cabecalho onVoltar={voltarAoLivro} />
       <View style={[e.conteudo, { gap: espaco[5] }]}>
-        <Text style={[tipo.small, { color: cor.tawnyInk }]}>{FONTES[t]}</Text>
+        <Text style={[tipo.small, { color: cor.tawnyInk }]}>{noAparelho ? 'O áudio vira texto no seu celular, sem internet.' : FONTES[t]}</Text>
         <Text style={tipo.title}>{TITULOS[t]}</Text>
         {erro ? (
           <Aviso tom="erro">

@@ -166,3 +166,19 @@ Registro de decisões do projeto: data, decisão, motivo e seção do PRD afetad
 - **Motivo:** o teste no S24 mostrou que tempo e memória não são obstáculo, e o app passa a funcionar inteiro sem internet.
 - **Ainda não implementado:** integração do sherpa-onnx ao app.
 - **PRD afetado:** Princípios (offline), RF2, Arquitetura (tabela de tecnologias), tabela de privacidade, Requisitos não funcionais e Questões em aberto. Já atualizados.
+
+## 2026-12-25: como o Parakeet entra no app
+
+- **Decisão:** módulo nativo próprio e pequeno (`modules/parakeet`) sobre a API em C do sherpa-onnx 2.0.4, com as bibliotecas oficiais baixadas no build (versão e hash fixos). O áudio é decodificado pelo MediaCodec do Android. O modelo (cerca de 670 MB) é um download opcional na Configuração. Sem internet, a tela "Sem internet" oferece transcrever no celular; a tela da transcrição oferece refazer pela internet enquanto o áudio não foi processado.
+- **Motivo:** as bibliotecas de terceiros para React Native trazem dependências que não usamos (FFmpeg, libarchive, gerenciador de download), e a interface Kotlin oficial não devolve a confiança por palavra, sem a qual não há `[?]`.
+- **Convivência com o llama.rn:** a API em C e o ONNX Runtime não dependem da biblioteca C++ que o llama.rn usa, e o módulo é compilado sem STL.
+- **Limite conhecido:** o áudio decodificado fica inteiro na memória (cerca de 4 MB por minuto); gravações de muitas dezenas de minutos podem não caber.
+- **PRD afetado:** nenhum além do já atualizado.
+
+## 2026-12-25: Parakeet testado dentro do app no S24
+
+- **Resultado:** build de desenvolvimento no S24, com áudio sintético de 24 s. Em modo avião, o app transcreveu com o Parakeet em cerca de 7 s. Depois, com internet, "Refazer pela internet" gravou a transcrição do Scribe sem sobrescrever a original, e o Gemma limpou e extraiu as ideias (cerca de 2 min) no mesmo processo. Sem erros nem fechamento do app. As bibliotecas do sherpa-onnx somam 28,8 MB ao APK.
+- **Corrigido no teste:** o erro de uma transcrição aparecia no cartão do download; agora os downloads têm erro próprio. A tela fica ligada durante o download.
+- **Observado:** ligar o modo avião interrompe o download, que recomeça o arquivo do início.
+- **Falta:** build autônomo (preview), áudio longo dentro do app e pico de memória durante a transcrição no app (medido só fora dele).
+- **PRD afetado:** Arquitetura (o Parakeet deixa de constar como não implementado). Já atualizado.

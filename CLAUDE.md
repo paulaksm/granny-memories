@@ -24,7 +24,7 @@ Itens que o `.gitignore` deve sempre bloquear: `.env*` (exceto `.env.example`), 
 ## Decisões já tomadas (não reabrir sem motivo)
 
 - **Público:** 3 pessoas de confiança, Android Samsung (S24 e S25). Sem loja e sem login. APK por EAS Build, com development build (as bibliotecas de IA têm código nativo e não rodam no Expo Go).
-- **Transcrição:** ElevenLabs Scribe v2, o único serviço externo. Só o áudio sai do aparelho. Todo o resto roda localmente. Sem internet, a autora pode escolher transcrever no aparelho com o Parakeet TDT v3 (aprovado em 2026-12-25, ainda não implementado).
+- **Transcrição:** ElevenLabs Scribe v2, o único serviço externo. Só o áudio sai do aparelho. Todo o resto roda localmente. Sem internet, a autora pode escolher transcrever no aparelho com o Parakeet TDT v3 (`modules/parakeet`, testado no S24 em 2026-12-25).
 - **Modelo local:** `llama.rn` (GGUF), um modelo residente por vez, piso de 8 GB de RAM. A interface `ModeloLocal` permite apontar cada agente para local ou API por configuração.
 - **Áudios e transcrições originais são guardados e imutáveis**, para reprocessar com agentes melhores no futuro.
 - **Maestro:** camada transversal, a única voz da ghost writer com a autora em todas as telas. Nunca altera livro ou guia de voz sozinho.
